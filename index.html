@@ -298,7 +298,7 @@ tr:hover td { background: rgba(255,255,255,.02); }
 }
 .avatar {
   width: 80px; height: 80px; border-radius: 50%; background: var(--bg3);
-  border: 2px solid var(--border2); object-fit: cover;
+    border: 2px solid var(--border2); object-fit: cover;
   display: flex; align-items: center; justify-content: center;
   font-size: 1.8rem; font-weight: 700; color: var(--primary2);
 }
@@ -598,7 +598,7 @@ tr:hover td { background: rgba(255,255,255,.02); }
     <!-- NOTIFICATIONS -->
     <section class="page" id="page-notifications">
       <div class="head">
-        <div><h2>Notifications</h2></div>
+                <div><h2>Notifications</h2></div>
         <button class="btn alt sm" id="markAllRead">Mark all read</button>
       </div>
       <div id="notifList"></div>
@@ -898,7 +898,7 @@ function filterByGame(id) {
   go("values");
   $("gameFilter").value = id;
   renderItems();
-}
+  }
 
 function renderItems() {
   const q = ($("itemSearch")?.value || "").toLowerCase();
@@ -1198,7 +1198,7 @@ async function loadMMStatus() {
       <p class="muted" style="margin-top:8px">Submitted: ${data.created_at ? new Date(data.created_at).toLocaleString() : "—"}</p>
       <p class="dim">Name: ${esc(data.display_name)} · Roblox: ${esc(data.roblox_username)}</p>
     </div>`;
-  } catch (e) {
+      } catch (e) {
     box.innerHTML = `<div class="empty"><h3>Status unavailable</h3><p>${esc(e.message)}</p></div>`;
   }
 }
@@ -1498,8 +1498,7 @@ window.deleteItem = async (id) => {
   await catalog();
   renderAdminItems();
 };
-
-async function loadAdminExtras() {
+  async function loadAdminExtras() {
   // Listings moderation
   $("adminListingsBox").innerHTML = listings.slice(0, 30).map(l => postCard(l, true)).join("") ||
     `<div class="empty">No listings</div>`;
