@@ -1,0 +1,1595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b12">
+<title>ROHBLOX — Trading & Value List</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root {
+  --bg: #0b0b12;
+  --bg2: #12121c;
+  --bg3: #1a1a28;
+  --card: #161622;
+  --border: #2a2a3d;
+  --border2: #363650;
+  --text: #f0eef7;
+  --muted: #9b97b0;
+  --dim: #6b6780;
+  --primary: #8b5cf6;
+  --primary2: #a78bfa;
+  --primary-dim: rgba(139, 92, 246, 0.15);
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --info: #38bdf8;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --shadow: 0 8px 30px rgba(0,0,0,.35);
+  --side-w: 260px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: Inter, system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: none; background: none; }
+a { color: var(--primary2); text-decoration: none; }
+img { max-width: 100%; display: block; }
+.hidden { display: none !important; }
+
+/* Sidebar */
+.side {
+  position: fixed; inset: 0 auto 0 0; width: var(--side-w);
+  background: var(--bg2); border-right: 1px solid var(--border);
+  padding: 18px 14px; overflow-y: auto; z-index: 100;
+  transition: transform .25s ease;
+}
+.brand {
+  font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 1.15rem;
+  color: var(--primary2); padding: 8px 10px 4px; letter-spacing: -0.02em;
+}
+.brand small {
+  display: block; font-family: Inter, sans-serif; font-size: 0.65rem;
+  font-weight: 600; letter-spacing: 0.12em; color: var(--dim); margin-top: 2px;
+}
+.navlabel {
+  font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em;
+  color: var(--dim); text-transform: uppercase; padding: 18px 10px 6px;
+}
+.nav { display: flex; flex-direction: column; gap: 2px; }
+.nav button {
+  display: flex; align-items: center; gap: 10px;
+  text-align: left; padding: 10px 12px; border-radius: var(--radius-sm);
+  color: var(--muted); font-size: 0.875rem; font-weight: 500;
+  transition: background .15s, color .15s;
+}
+.nav button:hover, .nav button.active {
+  background: var(--primary-dim); color: var(--primary2);
+}
+.nav button .icon { width: 18px; text-align: center; opacity: .85; }
+
+/* Main */
+.main { margin-left: var(--side-w); min-height: 100vh; }
+.top {
+  height: 60px; position: sticky; top: 0; z-index: 50;
+  background: rgba(11,11,18,.85); backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 20px; gap: 12px;
+}
+.top-left { display: flex; align-items: center; gap: 12px; }
+.hamburger {
+  display: none; width: 40px; height: 40px; border-radius: 10px;
+  background: var(--bg3); border: 1px solid var(--border);
+  align-items: center; justify-content: center; font-size: 1.2rem;
+}
+.crumb { font-weight: 600; font-size: 0.95rem; text-transform: capitalize; }
+.content { max-width: 1280px; margin: 0 auto; padding: 24px 20px 60px; }
+.page { display: none; animation: fadeIn .25s ease; }
+.page.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* Components */
+.hero {
+  background: linear-gradient(135deg, #1a1230 0%, #2d1b4e 45%, #3b2566 100%);
+  border: 1px solid var(--border2); border-radius: 20px;
+  padding: 36px 32px; position: relative; overflow: hidden;
+}
+.hero::after {
+  content: ""; position: absolute; right: -40px; top: -40px;
+  width: 220px; height: 220px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(139,92,246,.25), transparent 70%);
+}
+.hero .pill {
+  display: inline-block; font-size: 0.7rem; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  background: var(--primary-dim); color: var(--primary2);
+  padding: 5px 10px; border-radius: 999px; margin-bottom: 12px;
+}
+.hero h1 {
+  font-family: "Space Grotesk", sans-serif; font-size: clamp(1.8rem, 4vw, 2.6rem);
+  font-weight: 700; line-height: 1.15; margin-bottom: 10px;
+}
+.hero p { color: #c4b5e0; max-width: 480px; font-size: 0.95rem; margin-bottom: 20px; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  background: var(--primary); color: #fff; font-weight: 600; font-size: 0.875rem;
+  padding: 10px 16px; border-radius: var(--radius-sm);
+  transition: background .15s, transform .1s; border: 1px solid transparent;
+}
+.btn:hover { background: #7c4fe0; }
+.btn:active { transform: scale(.98); }
+.btn.alt {
+  background: var(--bg3); color: var(--text); border-color: var(--border);
+}
+.btn.alt:hover { background: var(--border); }
+.btn.ghost { background: transparent; border-color: var(--border); color: var(--muted); }
+.btn.ghost:hover { color: var(--text); border-color: var(--border2); }
+.btn.danger { background: rgba(239,68,68,.15); color: #fca5a5; border-color: rgba(239,68,68,.3); }
+.btn.danger:hover { background: rgba(239,68,68,.25); }
+.btn.sm { padding: 6px 11px; font-size: 0.8rem; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+
+.head {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  gap: 12px; margin: 28px 0 14px; flex-wrap: wrap;
+}
+.head h2 { font-family: "Space Grotesk", sans-serif; font-size: 1.25rem; font-weight: 700; }
+.head p, .muted { font-size: 0.85rem; color: var(--muted); }
+.dim { color: var(--dim); font-size: 0.8rem; }
+
+.grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px;
+}
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+@media (max-width: 900px) {
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+}
+
+.card, .stat, .form {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px;
+}
+.stat strong {
+  display: block; font-family: "Space Grotesk", sans-serif;
+  font-size: 1.7rem; font-weight: 700; margin: 6px 0 2px; color: var(--primary2);
+}
+.stat span { font-size: 0.8rem; color: var(--muted); }
+
+.card-item {
+  display: flex; gap: 12px; align-items: flex-start;
+}
+.card-item img, .thumb {
+  width: 56px; height: 56px; border-radius: 10px; object-fit: cover;
+  background: var(--bg3); border: 1px solid var(--border); flex-shrink: 0;
+}
+.card-item .meta { flex: 1; min-width: 0; }
+.card-item h3 { font-size: 0.95rem; font-weight: 600; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.badge {
+  display: inline-block; font-size: 0.7rem; font-weight: 600;
+  padding: 2px 8px; border-radius: 999px; background: var(--bg3); color: var(--muted);
+}
+.badge.high { background: rgba(34,197,94,.15); color: #4ade80; }
+.badge.low { background: rgba(239,68,68,.12); color: #fca5a5; }
+.badge.warn { background: rgba(245,158,11,.15); color: #fbbf24; }
+.badge.cross { background: rgba(56,189,248,.12); color: #7dd3fc; }
+
+.toolbar {
+  display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;
+}
+.toolbar input, .toolbar select,
+.field input, .field select, .field textarea {
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 10px 12px;
+  color: var(--text); outline: none; width: 100%;
+  transition: border-color .15s;
+}
+.toolbar input, .toolbar select { width: auto; min-width: 140px; flex: 1; }
+.field input:focus, .field select:focus, .field textarea:focus,
+.toolbar input:focus, .toolbar select:focus {
+  border-color: var(--primary);
+}
+.field { margin-bottom: 12px; }
+.field label {
+  display: block; font-size: 0.75rem; font-weight: 600;
+  color: var(--muted); margin-bottom: 5px; text-transform: uppercase; letter-spacing: .04em;
+}
+.field textarea { min-height: 90px; resize: vertical; }
+
+.tablewrap { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--border); }
+table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+th { background: var(--bg3); color: var(--muted); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: .04em; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(255,255,255,.02); }
+
+.empty {
+  text-align: center; padding: 48px 20px; color: var(--muted);
+  border: 1px dashed var(--border); border-radius: var(--radius); background: var(--bg2);
+}
+.empty h3 { color: var(--text); margin-bottom: 6px; font-size: 1.05rem; }
+.empty p { font-size: 0.875rem; max-width: 360px; margin: 0 auto 16px; }
+
+.notice {
+  background: rgba(56,189,248,.08); border: 1px solid rgba(56,189,248,.2);
+  border-radius: var(--radius-sm); padding: 12px 14px; font-size: 0.85rem;
+  color: #bae6fd; margin-top: 12px;
+}
+.notice.warn {
+  background: rgba(245,158,11,.08); border-color: rgba(245,158,11,.25); color: #fde68a;
+}
+.notice.danger {
+  background: rgba(239,68,68,.08); border-color: rgba(239,68,68,.25); color: #fecaca;
+}
+
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+  background: var(--bg3); border: 1px solid var(--border2); color: var(--text);
+  padding: 12px 20px; border-radius: 999px; font-size: 0.875rem; font-weight: 500;
+  z-index: 200; opacity: 0; transition: all .3s ease; pointer-events: none;
+  box-shadow: var(--shadow); max-width: 90vw;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 90;
+  opacity: 0; pointer-events: none; transition: opacity .2s;
+}
+.overlay.open { opacity: 1; pointer-events: auto; }
+
+.loading {
+  display: inline-block; width: 18px; height: 18px;
+  border: 2px solid var(--border2); border-top-color: var(--primary);
+  border-radius: 50%; animation: spin .7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.tabs { display: flex; gap: 4px; margin-bottom: 16px; flex-wrap: wrap; }
+.tabs button {
+  padding: 8px 14px; border-radius: 999px; font-size: 0.8rem; font-weight: 600;
+  color: var(--muted); background: var(--bg3); border: 1px solid var(--border);
+}
+.tabs button.active { background: var(--primary-dim); color: var(--primary2); border-color: var(--primary); }
+
+.calc-side {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 14px; min-height: 180px;
+}
+.calc-item {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border);
+  font-size: 0.875rem;
+}
+.calc-item:last-child { border-bottom: none; }
+.calc-total {
+  margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);
+  font-weight: 700; font-size: 1.05rem;
+}
+.calc-result {
+  text-align: center; padding: 16px; border-radius: var(--radius);
+  font-weight: 700; font-size: 1.1rem; margin-top: 12px;
+}
+.calc-result.win { background: rgba(34,197,94,.12); color: #4ade80; }
+.calc-result.loss { background: rgba(239,68,68,.12); color: #fca5a5; }
+.calc-result.fair { background: rgba(56,189,248,.12); color: #7dd3fc; }
+
+.back-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  color: var(--muted); font-size: 0.85rem; font-weight: 500; margin-bottom: 12px;
+}
+.back-btn:hover { color: var(--primary2); }
+
+.profile-header {
+  display: flex; gap: 20px; align-items: center; flex-wrap: wrap;
+}
+.avatar {
+  width: 80px; height: 80px; border-radius: 50%; background: var(--bg3);
+  border: 2px solid var(--border2); object-fit: cover;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.8rem; font-weight: 700; color: var(--primary2);
+}
+
+.list-post {
+  border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 16px; background: var(--card); margin-bottom: 12px;
+}
+.list-post .top-row {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px;
+}
+.list-post .items-row {
+  display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0;
+}
+.chip {
+  background: var(--bg3); border: 1px solid var(--border); border-radius: 8px;
+  padding: 4px 10px; font-size: 0.8rem;
+}
+
+/* Mobile */
+@media (max-width: 860px) {
+  .side {
+    transform: translateX(-100%);
+  }
+  .side.open { transform: translateX(0); }
+  .main { margin-left: 0; }
+  .hamburger { display: flex; }
+  .hero { padding: 28px 20px; }
+  .content { padding: 18px 14px 50px; }
+  .grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="overlay" id="overlay"></div>
+
+<aside class="side" id="side">
+  <div class="brand">ROHBLOX<small>TRADING & VALUE LIST</small></div>
+
+  <div class="navlabel">Main</div>
+  <nav class="nav">
+    <button data-page="home" class="active"><span class="icon">⌂</span> Home</button>
+    <button data-page="games"><span class="icon">▦</span> Game Directory</button>
+    <button data-page="values"><span class="icon">◇</span> Value List</button>
+    <button data-page="calculator"><span class="icon">⌗</span> Value Calculator</button>
+    <button data-page="market"><span class="icon">⇄</span> Trading Marketplace</button>
+    <button data-page="cross"><span class="icon">⟷</span> Cross-Trading</button>
+    <button data-page="middleman"><span class="icon">⚖</span> Middleman</button>
+  </nav>
+
+  <div class="navlabel">Account</div>
+  <nav class="nav">
+    <button data-page="favorites"><span class="icon">♡</span> Favorites</button>
+    <button data-page="notifications"><span class="icon">🔔</span> Notifications <span id="notifBadge" class="badge hidden" style="margin-left:auto">0</span></button>
+    <button data-page="profile"><span class="icon">◉</span> Profile</button>
+    <button data-page="settings"><span class="icon">⚙</span> Settings</button>
+    <button data-page="login" id="authNavBtn"><span class="icon">⇥</span> Sign in</button>
+    <button data-page="admin" id="adminLink" class="hidden"><span class="icon">🛡</span> Admin Dashboard</button>
+  </nav>
+</aside>
+
+<main class="main">
+  <header class="top">
+    <div class="top-left">
+      <button class="hamburger" id="hamburger" aria-label="Menu">☰</button>
+      <span class="crumb" id="crumb">Home</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="btn alt sm" id="accountBtn">Sign in</button>
+      <button class="btn ghost sm hidden" id="logoutBtn">Log out</button>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- HOME -->
+    <section class="page active" id="page-home">
+      <div class="hero">
+        <div class="pill">Trade Smarter · Know Your Values · Connect</div>
+        <h1>ROHBLOX Trading<br>& Value List</h1>
+        <p>Browse verified values, post trades, use the calculator, and connect with the community. All data comes from the live database — nothing is invented.</p>
+        <div class="hero-actions">
+          <button class="btn" onclick="go('values')">Value List</button>
+          <button class="btn alt" onclick="go('market')">Marketplace</button>
+          <button class="btn ghost" onclick="go('games')">Games</button>
+        </div>
+      </div>
+
+      <div class="head"><div><h2>Platform Stats</h2><p>Live counts from the database</p></div></div>
+      <div class="grid-4" id="homeStats">
+        <div class="stat"><span>Games</span><strong id="statGames">—</strong></div>
+        <div class="stat"><span>Items</span><strong id="statItems">—</strong></div>
+        <div class="stat"><span>Regular Listings</span><strong id="statListings">—</strong></div>
+        <div class="stat"><span>Cross-Trading</span><strong id="statCross">—</strong></div>
+      </div>
+
+      <div class="grid-2" style="margin-top:28px">
+        <div>
+          <div class="head"><div><h2>Latest Regular Listings</h2></div><button class="btn alt sm" onclick="go('market')">View all</button></div>
+          <div id="homeListings"></div>
+        </div>
+        <div>
+          <div class="head"><div><h2>Latest Cross-Trading</h2></div><button class="btn alt sm" onclick="go('cross')">View all</button></div>
+          <div id="homeCross"></div>
+        </div>
+      </div>
+
+      <div class="head"><div><h2>Announcements</h2></div></div>
+      <div id="homeAnnouncements">
+        <div class="empty"><h3>No announcements yet</h3><p>Platform announcements will appear here when published by administrators.</p></div>
+      </div>
+
+      <div class="notice warn" style="margin-top:24px">
+        <strong>Safety:</strong> Never share passwords, cookies, or account credentials. ROHBLOX does not hold items or guarantee trades. Only trade what the game and platform rules allow.
+      </div>
+    </section>
+
+    <!-- GAMES -->
+    <section class="page" id="page-games">
+      <div class="head">
+        <div><h2>Game Directory</h2><p>Games added by administrators. Starts empty until games are added.</p></div>
+      </div>
+      <div class="toolbar">
+        <input id="gameSearch" placeholder="Search games…">
+      </div>
+      <div class="grid" id="gamesGrid"></div>
+    </section>
+
+    <!-- VALUES -->
+    <section class="page" id="page-values">
+      <div class="head">
+        <div><h2>Value List</h2><p>Only values entered by authorized administrators are shown.</p></div>
+      </div>
+      <div class="toolbar">
+        <input id="itemSearch" placeholder="Search items…">
+        <select id="gameFilter"><option value="">All games</option></select>
+        <select id="demandFilter">
+          <option value="">Any demand</option>
+          <option>Very High</option><option>High</option><option>Normal</option><option>Low</option><option>Very Low</option>
+        </select>
+        <select id="sortBy">
+          <option value="name">Sort: Name</option>
+          <option value="value_desc">Value ↓</option>
+          <option value="value_asc">Value ↑</option>
+          <option value="demand">Demand</option>
+        </select>
+      </div>
+      <div class="grid" id="itemsGrid"></div>
+    </section>
+
+    <!-- CALCULATOR -->
+    <section class="page" id="page-calculator">
+      <div class="head">
+        <div><h2>Value Calculator</h2><p>Compare offered vs requested items using live database values.</p></div>
+      </div>
+      <div class="field" style="max-width:320px">
+        <label>Game</label>
+        <select id="calcGame"><option value="">Select a game</option></select>
+      </div>
+      <div class="grid-2" style="margin-top:16px">
+        <div>
+          <h3 style="font-size:0.95rem;margin-bottom:8px">Offering</h3>
+          <div class="toolbar">
+            <select id="calcOfferSelect"><option value="">Select item…</option></select>
+            <button class="btn sm" id="addOffer">Add</button>
+          </div>
+          <div class="calc-side" id="calcOfferList"><div class="dim">No items added</div></div>
+          <div class="calc-total">Total: <span id="calcOfferTotal">0</span></div>
+        </div>
+        <div>
+          <h3 style="font-size:0.95rem;margin-bottom:8px">Requesting</h3>
+          <div class="toolbar">
+            <select id="calcWantSelect"><option value="">Select item…</option></select>
+            <button class="btn sm" id="addWant">Add</button>
+          </div>
+          <div class="calc-side" id="calcWantList"><div class="dim">No items added</div></div>
+          <div class="calc-total">Total: <span id="calcWantTotal">0</span></div>
+        </div>
+      </div>
+      <div id="calcResult" class="calc-result fair hidden">Fair trade</div>
+    </section>
+
+    <!-- MARKETPLACE (regular) -->
+    <section class="page" id="page-market">
+      <div class="head">
+        <div><h2>Trading Marketplace</h2><p>Regular in-game trading posts only. Cross-trading has its own section.</p></div>
+        <button class="btn" id="newListingBtn" onclick="openCreate('regular')">+ New Listing</button>
+      </div>
+      <div class="toolbar">
+        <input id="marketSearch" placeholder="Search listings…">
+        <select id="marketGameFilter"><option value="">All games</option></select>
+      </div>
+      <div id="marketList"></div>
+    </section>
+
+    <!-- CROSS-TRADING -->
+    <section class="page" id="page-cross">
+      <div class="head">
+        <div><h2>Cross-Trading</h2><p>Separate section for cross-game trades. Never mixed with regular marketplace posts.</p></div>
+        <button class="btn" onclick="openCreate('cross')">+ New Cross-Trade</button>
+      </div>
+      <div class="notice warn">
+        Cross-trading must follow the rules of every involved game and platform. Do not share accounts, credentials, or attempt rule evasion. ROHBLOX does not encourage prohibited transactions.
+      </div>
+      <div class="toolbar" style="margin-top:14px">
+        <input id="crossSearch" placeholder="Search cross-trades…">
+      </div>
+      <div id="crossList"></div>
+    </section>
+
+    <!-- CREATE LISTING -->
+    <section class="page" id="page-create">
+      <button class="back-btn" onclick="go(createType==='cross'?'cross':'market')">← Back</button>
+      <div class="head"><div><h2 id="createTitle">Create Listing</h2></div></div>
+      <div class="form" style="max-width:560px">
+        <input type="hidden" id="listingId">
+        <div class="field">
+          <label>Game</label>
+          <select id="listingGame" required></select>
+        </div>
+        <div class="field">
+          <label>Offering (describe items)</label>
+          <textarea id="listingOffer" placeholder="What you are offering…" required></textarea>
+        </div>
+        <div class="field">
+          <label>Wanting (describe items)</label>
+          <textarea id="listingWant" placeholder="What you want…" required></textarea>
+        </div>
+        <div class="field">
+          <label>Description / notes</label>
+          <textarea id="listingDesc" placeholder="Optional details"></textarea>
+        </div>
+        <div class="field">
+          <label>Preferred contact</label>
+          <input id="listingContact" placeholder="Discord, Roblox, etc.">
+        </div>
+        <button class="btn" id="saveListing">Publish Listing</button>
+      </div>
+    </section>
+
+    <!-- MIDDLEMAN -->
+    <section class="page" id="page-middleman">
+      <div class="head">
+        <div><h2>Middleman</h2><p>Browse approved middlemen or apply. This is not a guarantee of safety.</p></div>
+      </div>
+      <div class="notice danger">
+        ROHBLOX does not guarantee any trade. Approved middlemen are community members who passed an application review. Always verify independently and never share account credentials.
+      </div>
+
+      <div class="tabs" style="margin-top:18px">
+        <button class="active" data-mm-tab="list">Approved Middlemen</button>
+        <button data-mm-tab="apply">Apply</button>
+        <button data-mm-tab="rules">Rules</button>
+        <button data-mm-tab="status">My Application</button>
+      </div>
+
+      <div id="mm-list">
+        <div id="mmDirectory"></div>
+      </div>
+      <div id="mm-apply" class="hidden">
+        <div class="form" style="max-width:520px">
+          <div class="field"><label>Display name</label><input id="mmName" required></div>
+          <div class="field"><label>Roblox username</label><input id="mmRoblox" required></div>
+          <div class="field"><label>Experience</label><textarea id="mmExp" placeholder="Previous middleman experience…"></textarea></div>
+          <div class="field"><label>Reason for applying</label><textarea id="mmReason" required></textarea></div>
+          <button class="btn" id="submitMM">Submit Application</button>
+        </div>
+      </div>
+      <div id="mm-rules" class="hidden">
+        <div class="card">
+          <h3 style="margin-bottom:10px">Middleman Rules</h3>
+          <ul style="padding-left:18px;color:var(--muted);font-size:0.9rem;line-height:1.7">
+            <li>Never ask for passwords, cookies, or session tokens.</li>
+            <li>Only facilitate trades allowed by the games and Roblox ToS.</li>
+            <li>Communicate clearly and keep records of agreements.</li>
+            <li>Do not advertise the platform as guaranteeing safe trades.</li>
+            <li>Report suspicious activity to administrators.</li>
+          </ul>
+        </div>
+      </div>
+      <div id="mm-status" class="hidden">
+        <div id="mmStatusBox" class="empty"><h3>Not logged in</h3><p>Sign in to view your application status.</p></div>
+      </div>
+    </section>
+
+    <!-- FAVORITES -->
+    <section class="page" id="page-favorites">
+      <div class="head"><div><h2>Favorites</h2><p>Items and listings you have saved.</p></div></div>
+      <div class="tabs">
+        <button class="active" data-fav-tab="items">Items</button>
+        <button data-fav-tab="listings">Regular Listings</button>
+        <button data-fav-tab="cross">Cross-Trading</button>
+      </div>
+      <div id="favContent"></div>
+    </section>
+
+    <!-- NOTIFICATIONS -->
+    <section class="page" id="page-notifications">
+      <div class="head">
+        <div><h2>Notifications</h2></div>
+        <button class="btn alt sm" id="markAllRead">Mark all read</button>
+      </div>
+      <div id="notifList"></div>
+    </section>
+
+    <!-- PROFILE -->
+    <section class="page" id="page-profile">
+      <button class="back-btn" onclick="go('home')">← Back</button>
+      <div class="profile-header">
+        <div class="avatar" id="profileAvatar">?</div>
+        <div>
+          <h2 id="profileName">—</h2>
+          <p class="muted" id="profileRoblox"></p>
+          <p class="dim" id="profileJoined"></p>
+          <div id="profileMMBadge" class="hidden" style="margin-top:6px"><span class="badge high">Approved Middleman</span></div>
+        </div>
+      </div>
+      <div class="head" style="margin-top:28px"><div><h2>My Listings</h2></div></div>
+      <div id="profileListings"></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="page" id="page-settings">
+      <div class="head"><div><h2>Settings</h2></div></div>
+      <div class="grid-2">
+        <div class="form">
+          <h3 style="margin-bottom:12px;font-size:1rem">Edit Profile</h3>
+          <div class="field"><label>Display name</label><input id="setDisplayName"></div>
+          <div class="field"><label>Roblox username</label><input id="setRoblox"></div>
+          <div class="field"><label>Bio</label><textarea id="setBio" placeholder="Short bio…"></textarea></div>
+          <button class="btn" id="saveProfileBtn">Save Profile</button>
+        </div>
+        <div class="form">
+          <h3 style="margin-bottom:12px;font-size:1rem">Account</h3>
+          <p class="muted" style="margin-bottom:12px">Email and password changes use Supabase Auth.</p>
+          <div class="field"><label>Email</label><input id="setEmail" disabled></div>
+          <button class="btn alt" id="changePassBtn">Send password reset email</button>
+          <div style="margin-top:20px">
+            <button class="btn danger" id="logoutSettings">Log out</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOGIN -->
+    <section class="page" id="page-login">
+      <div class="head"><div><h2>Sign in / Register</h2></div></div>
+      <div class="grid-2" style="max-width:720px">
+        <form class="form" id="signInForm">
+          <h3 style="margin-bottom:12px">Sign in</h3>
+          <div class="field"><label>Email</label><input type="email" id="emailIn" required></div>
+          <div class="field"><label>Password</label><input type="password" id="passIn" required></div>
+          <button class="btn" type="submit">Sign in</button>
+          <button type="button" class="btn ghost sm" style="margin-top:10px" id="forgotBtn">Forgot password?</button>
+        </form>
+        <form class="form" id="signUpForm">
+          <h3 style="margin-bottom:12px">Create account</h3>
+          <div class="field"><label>Display name</label><input id="newName" required></div>
+          <div class="field"><label>Email</label><input type="email" id="newEmail" required></div>
+          <div class="field"><label>Password</label><input type="password" id="newPass" required minlength="6"></div>
+          <button class="btn" type="submit">Sign up</button>
+        </form>
+      </div>
+      <p id="authMsg" class="notice hidden" style="margin-top:16px;max-width:720px"></p>
+    </section>
+
+    <!-- ADMIN -->
+    <section class="page" id="page-admin">
+      <div class="head"><div><h2>Admin Dashboard</h2><p>Authorized administrators only</p></div></div>
+      <div class="grid-4" id="adminStats">
+        <div class="stat"><span>Users</span><strong id="aUsers">—</strong></div>
+        <div class="stat"><span>Games</span><strong id="aGames">—</strong></div>
+        <div class="stat"><span>Items</span><strong id="aItems">—</strong></div>
+        <div class="stat"><span>Pending MM</span><strong id="aPending">—</strong></div>
+      </div>
+
+      <div class="tabs" style="margin-top:20px">
+        <button class="active" data-admin-tab="games">Games</button>
+        <button data-admin-tab="items">Items</button>
+        <button data-admin-tab="listings">Listings</button>
+        <button data-admin-tab="middlemen">Middlemen</button>
+        <button data-admin-tab="announcements">Announcements</button>
+      </div>
+
+      <div id="admin-games">
+        <div class="form" style="max-width:520px;margin-bottom:20px">
+          <h3 id="gTitle" style="margin-bottom:12px">Add Game</h3>
+          <input type="hidden" id="gId">
+          <div class="field"><label>Name</label><input id="gName" required></div>
+          <div class="field"><label>Description</label><textarea id="gDesc"></textarea></div>
+          <div class="field"><label>Image URL</label><input id="gImage" type="url" placeholder="https://…"></div>
+          <button class="btn" id="saveGame">Save Game</button>
+          <button class="btn alt" id="clearGame">Clear</button>
+        </div>
+        <div class="grid" id="adminGameList"></div>
+      </div>
+
+      <div id="admin-items" class="hidden">
+        <div class="form" style="max-width:520px;margin-bottom:20px">
+          <h3 id="iTitle" style="margin-bottom:12px">Add Item</h3>
+          <input type="hidden" id="iId">
+          <div class="field"><label>Game</label><select id="iGame"></select></div>
+          <div class="field"><label>Name</label><input id="iName" required></div>
+          <div class="field"><label>Value</label><input id="iValue" type="number" min="0" step="0.01"></div>
+          <div class="field"><label>Rarity</label>
+            <select id="iRarity">
+              <option>Common</option><option>Uncommon</option><option>Rare</option>
+              <option>Ultra Rare</option><option>Legendary</option><option>Mythic</option>
+              <option>Exclusive</option><option>Other</option>
+            </select>
+          </div>
+          <div class="field"><label>Demand</label>
+            <select id="iDemand">
+              <option>Very High</option><option>High</option><option selected>Normal</option>
+              <option>Low</option><option>Very Low</option>
+            </select>
+          </div>
+          <div class="field"><label>Description</label><textarea id="iDesc"></textarea></div>
+          <div class="field"><label>Image URL</label><input id="iImage" type="url"></div>
+          <button class="btn" id="saveItem">Save Item</button>
+          <button class="btn alt" id="clearItem">Clear</button>
+        </div>
+        <div class="tablewrap"><table><thead><tr><th>Item</th><th>Game</th><th>Value</th><th>Demand</th><th></th></tr></thead><tbody id="adminItemList"></tbody></table></div>
+      </div>
+
+      <div id="admin-listings" class="hidden">
+        <div id="adminListingsBox"></div>
+      </div>
+
+      <div id="admin-middlemen" class="hidden">
+        <div id="adminMMBox"></div>
+      </div>
+
+      <div id="admin-announcements" class="hidden">
+        <div class="form" style="max-width:520px;margin-bottom:16px">
+          <div class="field"><label>Title</label><input id="annTitle"></div>
+          <div class="field"><label>Body</label><textarea id="annBody"></textarea></div>
+          <button class="btn" id="saveAnn">Publish</button>
+        </div>
+        <div id="adminAnnList"></div>
+      </div>
+    </section>
+
+    <footer class="dim" style="text-align:center;padding:32px 0 10px;font-size:0.8rem">
+      ROHBLOX · Trade Smarter. Know Your Values. Connect. · Not affiliated with Roblox Corporation
+    </footer>
+  </div>
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const DB_URL = "https://xmmtmgubxxsvmrgjkgef.supabase.co";
+const DB_KEY = "sb_publishable_KNjX5T0YjVRKraRcpLMFlg_SBghRQ9A";
+const db = window.supabase.createClient(DB_URL, DB_KEY, {
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+});
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+let user = null, admin = false;
+let games = [], items = [], listings = [], favs = [];
+let offerItems = [], wantItems = [];
+let createType = "regular";
+let mmTab = "list", favTab = "items", adminTab = "games";
+
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2800);
+}
+
+function go(page) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  const el = $("page-" + page);
+  if (el) el.classList.add("active");
+  document.querySelectorAll("[data-page]").forEach(b => b.classList.toggle("active", b.dataset.page === page));
+  $("crumb").textContent = page.replace(/([A-Z])/g, " $1").replace(/^./, s => s.toUpperCase());
+  $("side").classList.remove("open");
+  $("overlay").classList.remove("open");
+  window.scrollTo(0, 0);
+
+  if (page === "favorites") renderFavorites();
+  if (page === "notifications") loadNotifications();
+  if (page === "profile") loadProfileView();
+  if (page === "settings") loadSettings();
+  if (page === "admin") renderAdmin();
+  if (page === "middleman") renderMiddleman();
+  if (page === "market") renderMarket();
+  if (page === "cross") renderCross();
+  if (page === "calculator") populateCalcGames();
+}
+
+// Mobile nav
+$("hamburger").onclick = () => {
+  $("side").classList.toggle("open");
+  $("overlay").classList.toggle("open");
+};
+$("overlay").onclick = () => {
+  $("side").classList.remove("open");
+  $("overlay").classList.remove("open");
+};
+document.querySelectorAll("[data-page]").forEach(b => b.onclick = () => go(b.dataset.page));
+
+function setAuthUI() {
+  $("accountBtn").textContent = user ? "My account" : "Sign in";
+  $("accountBtn").onclick = () => go(user ? "profile" : "login");
+  $("logoutBtn").classList.toggle("hidden", !user);
+  $("authNavBtn").textContent = user ? "Account" : "Sign in";
+  $("adminLink").classList.toggle("hidden", !admin);
+}
+$("logoutBtn").onclick = async () => {
+  await db.auth.signOut();
+  user = null; admin = false;
+  setAuthUI();
+  go("home");
+  toast("Signed out");
+};
+
+async function checkAdmin() {
+  admin = false;
+  if (user) {
+    const { data, error } = await db.from("admin_users").select("user_id").eq("user_id", user.id).maybeSingle();
+    admin = !!(data && !error);
+  }
+  setAuthUI();
+}
+
+async function ensureProfile(extra = {}) {
+  if (!user) return null;
+  const { data: existing } = await db.from("profiles").select("*").eq("id", user.id).maybeSingle();
+  const row = {
+    id: user.id,
+    username: extra.username || existing?.username || (user.user_metadata?.username) || user.email?.split("@")[0] || "Trader",
+    roblox_username: extra.roblox_username ?? existing?.roblox_username ?? null,
+    bio: extra.bio ?? existing?.bio ?? null,
+    avatar_url: existing?.avatar_url ?? null
+  };
+  const { data, error } = await db.from("profiles").upsert(row, { onConflict: "id" }).select().single();
+  if (error) console.warn("profile upsert", error);
+  return data || row;
+}
+
+async function catalog() {
+  const [g, i] = await Promise.all([
+    db.from("games").select("*").order("name"),
+    db.from("items").select("*, games(name)").order("name")
+  ]);
+  games = g.data || [];
+  items = i.data || [];
+  $("statGames").textContent = games.length;
+  $("statItems").textContent = items.length;
+  renderGames();
+  renderItems();
+  fillGameSelects();
+}
+
+function fillGameSelects() {
+  const opts = `<option value="">All games</option>` + games.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join("");
+  ["gameFilter", "marketGameFilter", "listingGame", "iGame", "calcGame"].forEach(id => {
+    const el = $(id);
+    if (!el) return;
+    const cur = el.value;
+    if (id === "listingGame" || id === "iGame" || id === "calcGame") {
+      el.innerHTML = `<option value="">Select game</option>` + games.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join("");
+    } else {
+      el.innerHTML = opts;
+    }
+    if (cur) el.value = cur;
+  });
+}
+
+function renderGames() {
+  const q = ($("gameSearch")?.value || "").toLowerCase();
+  const list = games.filter(g => !q || g.name.toLowerCase().includes(q));
+  const box = $("gamesGrid");
+  if (!list.length) {
+    box.innerHTML = `<div class="empty" style="grid-column:1/-1"><h3>No games yet</h3><p>Administrators can add games from the Admin Dashboard. The directory starts empty.</p></div>`;
+    return;
+  }
+  box.innerHTML = list.map(g => `
+    <div class="card">
+      <div class="card-item">
+        ${g.image_url ? `<img src="${esc(g.image_url)}" alt="" class="thumb" onerror="this.style.display='none'">` : `<div class="thumb" style="display:flex;align-items:center;justify-content:center;font-size:1.4rem">🎮</div>`}
+        <div class="meta">
+          <h3>${esc(g.name)}</h3>
+          <p class="muted" style="font-size:0.8rem">${esc((g.description || "").slice(0, 100))}</p>
+          <button class="btn sm alt" style="margin-top:8px" onclick="filterByGame('${g.id}')">View items</button>
+        </div>
+      </div>
+    </div>`).join("");
+}
+
+function filterByGame(id) {
+  go("values");
+  $("gameFilter").value = id;
+  renderItems();
+}
+
+function renderItems() {
+  const q = ($("itemSearch")?.value || "").toLowerCase();
+  const gf = $("gameFilter")?.value || "";
+  const df = $("demandFilter")?.value || "";
+  const sort = $("sortBy")?.value || "name";
+  let list = items.filter(it => {
+    if (q && !it.name.toLowerCase().includes(q)) return false;
+    if (gf && String(it.game_id) !== String(gf)) return false;
+    if (df && it.demand !== df) return false;
+    return true;
+  });
+  if (sort === "value_desc") list.sort((a,b) => (b.value||0) - (a.value||0));
+  else if (sort === "value_asc") list.sort((a,b) => (a.value||0) - (b.value||0));
+  else if (sort === "demand") list.sort((a,b) => String(b.demand).localeCompare(String(a.demand)));
+  else list.sort((a,b) => a.name.localeCompare(b.name));
+
+  const box = $("itemsGrid");
+  if (!list.length) {
+    box.innerHTML = `<div class="empty" style="grid-column:1/-1"><h3>No items found</h3><p>Items appear here only after administrators add them. Try another filter or check back later.</p></div>`;
+    return;
+  }
+  box.innerHTML = list.map(it => {
+    const gname = it.games?.name || games.find(g => g.id === it.game_id)?.name || "—";
+    const fav = favs.some(f => f.item_id === it.id);
+    return `<div class="card">
+      <div class="card-item">
+        ${it.image_url ? `<img src="${esc(it.image_url)}" class="thumb" onerror="this.style.display='none'">` : `<div class="thumb"></div>`}
+        <div class="meta">
+          <h3>${esc(it.name)}</h3>
+          <p class="muted" style="font-size:0.8rem">${esc(gname)} · ${esc(it.rarity || "—")}</p>
+          <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+            <span class="badge">${it.value ?? "—"}</span>
+            <span class="badge ${it.demand==='Very High'||it.demand==='High'?'high':it.demand==='Low'||it.demand==='Very Low'?'low':''}">${esc(it.demand || "—")}</span>
+            <button class="btn sm ghost" onclick="toggleFavItem(${it.id})">${fav ? "★" : "☆"}</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+["itemSearch","gameFilter","demandFilter","sortBy"].forEach(id => {
+  const el = $(id); if (el) el.oninput = el.onchange = renderItems;
+});
+$("gameSearch") && ($("gameSearch").oninput = renderGames);
+
+/* Calculator */
+function populateCalcGames() {
+  fillGameSelects();
+  $("calcGame").onchange = () => {
+    const gid = $("calcGame").value;
+    const opts = items.filter(i => String(i.game_id) === String(gid))
+      .map(i => `<option value="${i.id}">${esc(i.name)} (${i.value ?? 0})</option>`).join("");
+    $("calcOfferSelect").innerHTML = `<option value="">Select item…</option>` + opts;
+    $("calcWantSelect").innerHTML = `<option value="">Select item…</option>` + opts;
+    offerItems = []; wantItems = [];
+    renderCalc();
+  };
+}
+$("addOffer").onclick = () => {
+  const id = $("calcOfferSelect").value;
+  if (!id) return;
+  const it = items.find(i => String(i.id) === String(id));
+  if (it) { offerItems.push(it); renderCalc(); }
+};
+$("addWant").onclick = () => {
+  const id = $("calcWantSelect").value;
+  if (!id) return;
+  const it = items.find(i => String(i.id) === String(id));
+  if (it) { wantItems.push(it); renderCalc(); }
+};
+function renderCalc() {
+  const sum = arr => arr.reduce((s, i) => s + (Number(i.value) || 0), 0);
+  const o = sum(offerItems), w = sum(wantItems);
+  $("calcOfferList").innerHTML = offerItems.length ? offerItems.map((it, idx) =>
+    `<div class="calc-item"><span>${esc(it.name)}</span><span>${it.value ?? 0} <button class="btn sm ghost" onclick="offerItems.splice(${idx},1);renderCalc()">✕</button></span></div>`
+  ).join("") : `<div class="dim">No items added</div>`;
+  $("calcWantList").innerHTML = wantItems.length ? wantItems.map((it, idx) =>
+    `<div class="calc-item"><span>${esc(it.name)}</span><span>${it.value ?? 0} <button class="btn sm ghost" onclick="wantItems.splice(${idx},1);renderCalc()">✕</button></span></div>`
+  ).join("") : `<div class="dim">No items added</div>`;
+  $("calcOfferTotal").textContent = o;
+  $("calcWantTotal").textContent = w;
+  const res = $("calcResult");
+  if (!offerItems.length && !wantItems.length) { res.classList.add("hidden"); return; }
+  res.classList.remove("hidden", "win", "loss", "fair");
+  const diff = o - w;
+  if (Math.abs(diff) < 0.01) { res.classList.add("fair"); res.textContent = "Fair trade"; }
+  else if (diff > 0) { res.classList.add("win"); res.textContent = `Win by ${diff.toFixed(2)} (you overpay less / offer more value)`; }
+  else { res.classList.add("loss"); res.textContent = `Loss by ${Math.abs(diff).toFixed(2)}`; }
+}
+
+/* Listings */
+async function loadListings() {
+  const { data, error } = await db.from("listings").select("*, profiles(username)").order("created_at", { ascending: false }).limit(100);
+  if (error) { console.warn(error); listings = []; }
+  else listings = data || [];
+  const regular = listings.filter(l => l.type !== "cross");
+  const cross = listings.filter(l => l.type === "cross");
+  $("statListings").textContent = regular.length;
+  $("statCross").textContent = cross.length;
+  renderHomeFeeds();
+  renderMarket();
+  renderCross();
+}
+
+function postCard(l, showActions = false) {
+  const isCross = l.type === "cross";
+  const uname = l.profiles?.username || "Trader";
+  const gname = games.find(g => g.id === l.game_id)?.name || "—";
+  const date = l.created_at ? new Date(l.created_at).toLocaleDateString() : "";
+  return `<div class="list-post">
+    <div class="top-row">
+      <div>
+        <strong>${esc(uname)}</strong>
+        ${isCross ? '<span class="badge cross">Cross-Trade</span>' : ''}
+        <span class="badge">${esc(gname)}</span>
+        <span class="dim"> · ${date}</span>
+      </div>
+      ${showActions && user && (l.user_id === user.id || admin) ? `
+        <div style="display:flex;gap:6px">
+          <button class="btn sm danger" onclick="deleteListing(${l.id})">Delete</button>
+        </div>` : ""}
+    </div>
+    <div><span class="dim">Offering:</span> ${esc(l.offering || l.offer || "—")}</div>
+    <div><span class="dim">Wanting:</span> ${esc(l.wanting || l.want || "—")}</div>
+    ${l.description ? `<p class="muted" style="margin-top:6px;font-size:0.85rem">${esc(l.description)}</p>` : ""}
+    ${l.contact ? `<p class="dim" style="margin-top:4px">Contact: ${esc(l.contact)}</p>` : ""}
+  </div>`;
+}
+
+function renderHomeFeeds() {
+  const reg = listings.filter(l => l.type !== "cross").slice(0, 4);
+  const cr = listings.filter(l => l.type === "cross").slice(0, 4);
+  $("homeListings").innerHTML = reg.length ? reg.map(l => postCard(l)).join("") :
+    `<div class="empty"><h3>No listings yet</h3><p>Be the first to post a regular trade.</p></div>`;
+  $("homeCross").innerHTML = cr.length ? cr.map(l => postCard(l)).join("") :
+    `<div class="empty"><h3>No cross-trades yet</h3><p>Cross-trading posts appear only in this section.</p></div>`;
+}
+
+function renderMarket() {
+  const q = ($("marketSearch")?.value || "").toLowerCase();
+  const gf = $("marketGameFilter")?.value || "";
+  let list = listings.filter(l => l.type !== "cross");
+  if (q) list = list.filter(l => (l.offering||"").toLowerCase().includes(q) || (l.wanting||"").toLowerCase().includes(q) || (l.description||"").toLowerCase().includes(q));
+  if (gf) list = list.filter(l => String(l.game_id) === String(gf));
+  $("marketList").innerHTML = list.length ? list.map(l => postCard(l, true)).join("") :
+    `<div class="empty"><h3>No regular listings</h3><p>Create one or wait for the community.</p></div>`;
+}
+$("marketSearch") && ($("marketSearch").oninput = renderMarket);
+$("marketGameFilter") && ($("marketGameFilter").onchange = renderMarket);
+
+function renderCross() {
+  const q = ($("crossSearch")?.value || "").toLowerCase();
+  let list = listings.filter(l => l.type === "cross");
+  if (q) list = list.filter(l => (l.offering||"").toLowerCase().includes(q) || (l.wanting||"").toLowerCase().includes(q));
+  $("crossList").innerHTML = list.length ? list.map(l => postCard(l, true)).join("") :
+    `<div class="empty"><h3>No cross-trading posts</h3><p>This feed is completely separate from the regular Marketplace.</p></div>`;
+}
+$("crossSearch") && ($("crossSearch").oninput = renderCross);
+
+function openCreate(type) {
+  if (!user) { toast("Sign in to create a listing"); go("login"); return; }
+  createType = type;
+  $("createTitle").textContent = type === "cross" ? "New Cross-Trade" : "New Listing";
+  $("listingId").value = "";
+  $("listingOffer").value = $("listingWant").value = $("listingDesc").value = $("listingContact").value = "";
+  fillGameSelects();
+  go("create");
+}
+
+$("saveListing").onclick = async () => {
+  if (!user) return toast("Sign in required");
+  const game_id = $("listingGame").value;
+  const offering = $("listingOffer").value.trim();
+  const wanting = $("listingWant").value.trim();
+  if (!game_id || !offering || !wanting) return toast("Game, offering and wanting are required");
+  const row = {
+    user_id: user.id,
+    game_id: Number(game_id) || game_id,
+    offering, wanting,
+    description: $("listingDesc").value.trim() || null,
+    contact: $("listingContact").value.trim() || null,
+    type: createType === "cross" ? "cross" : "regular",
+    status: "active"
+  };
+  const { error } = await db.from("listings").insert(row);
+  if (error) return toast(error.message);
+  toast("Listing published");
+  await loadListings();
+  go(createType === "cross" ? "cross" : "market");
+};
+
+window.deleteListing = async (id) => {
+  if (!confirm("Delete this listing?")) return;
+  const { error } = await db.from("listings").delete().eq("id", id);
+  if (error) return toast(error.message);
+  toast("Deleted");
+  await loadListings();
+};
+
+/* Favorites */
+async function loadFavs() {
+  if (!user) { favs = []; return; }
+  const { data } = await db.from("favorites").select("*").eq("user_id", user.id);
+  favs = data || [];
+}
+window.toggleFavItem = async (itemId) => {
+  if (!user) return toast("Sign in to favorite");
+  const existing = favs.find(f => f.item_id === itemId);
+  if (existing) {
+    await db.from("favorites").delete().eq("id", existing.id);
+  } else {
+    await db.from("favorites").insert({ user_id: user.id, item_id: itemId, type: "item" });
+  }
+  await loadFavs();
+  renderItems();
+  if ($("page-favorites").classList.contains("active")) renderFavorites();
+  toast(existing ? "Removed from favorites" : "Added to favorites");
+};
+
+function renderFavorites() {
+  if (!user) {
+    $("favContent").innerHTML = `<div class="empty"><h3>Sign in required</h3><p>Favorites are saved to your account.</p></div>`;
+    return;
+  }
+  const itemFavs = favs.filter(f => f.item_id || f.type === "item");
+  if (favTab === "items") {
+    const ids = itemFavs.map(f => f.item_id);
+    const list = items.filter(i => ids.includes(i.id));
+    $("favContent").innerHTML = list.length ? list.map(it => {
+      const gname = it.games?.name || "—";
+      return `<div class="card card-item" style="margin-bottom:10px">
+        ${it.image_url ? `<img src="${esc(it.image_url)}" class="thumb">` : `<div class="thumb"></div>`}
+        <div class="meta"><h3>${esc(it.name)}</h3><p class="muted">${esc(gname)} · ${it.value ?? "—"}</p>
+        <button class="btn sm ghost" onclick="toggleFavItem(${it.id})">Remove</button></div></div>`;
+    }).join("") : `<div class="empty"><h3>No favorite items</h3><p>Star items on the Value List to save them here.</p></div>`;
+  } else {
+    $("favContent").innerHTML = `<div class="empty"><h3>Coming soon</h3><p>Listing favorites will appear here.</p></div>`;
+  }
+}
+document.querySelectorAll("[data-fav-tab]").forEach(b => b.onclick = () => {
+  document.querySelectorAll("[data-fav-tab]").forEach(x => x.classList.remove("active"));
+  b.classList.add("active");
+  favTab = b.dataset.favTab;
+  renderFavorites();
+});
+
+/* Middleman */
+document.querySelectorAll("[data-mm-tab]").forEach(b => b.onclick = () => {
+  document.querySelectorAll("[data-mm-tab]").forEach(x => x.classList.remove("active"));
+  b.classList.add("active");
+  mmTab = b.dataset.mmTab;
+  ["list","apply","rules","status"].forEach(t => {
+    const el = $("mm-" + t);
+    if (el) el.classList.toggle("hidden", t !== mmTab);
+  });
+  if (mmTab === "list") loadMMDirectory();
+  if (mmTab === "status") loadMMStatus();
+});
+
+async function loadMMDirectory() {
+  const box = $("mmDirectory");
+  try {
+    const { data, error } = await db.from("middleman_applications").select("*, profiles(username)").eq("status", "approved");
+    if (error) throw error;
+    if (!data?.length) {
+      box.innerHTML = `<div class="empty"><h3>No approved middlemen yet</h3><p>Applications must be reviewed by administrators.</p></div>`;
+      return;
+    }
+    box.innerHTML = data.map(m => `
+      <div class="card" style="margin-bottom:10px">
+        <strong>${esc(m.display_name || m.profiles?.username || "Middleman")}</strong>
+        <p class="muted">Roblox: ${esc(m.roblox_username || "—")}</p>
+        <p class="dim" style="margin-top:4px">${esc((m.experience || "").slice(0, 120))}</p>
+      </div>`).join("");
+  } catch (e) {
+    box.innerHTML = `<div class="empty"><h3>Middleman directory</h3><p>Run the database migration for middleman_applications to enable this section. ${esc(e.message || "")}</p></div>`;
+  }
+}
+
+async function loadMMStatus() {
+  const box = $("mmStatusBox");
+  if (!user) {
+    box.innerHTML = `<div class="empty"><h3>Sign in required</h3><p>Log in to see your application status.</p></div>`;
+    return;
+  }
+  try {
+    const { data, error } = await db.from("middleman_applications").select("*").eq("user_id", user.id).order("created_at", { ascending: false }).limit(1).maybeSingle();
+    if (error) throw error;
+    if (!data) {
+      box.innerHTML = `<div class="empty"><h3>No application</h3><p>You have not submitted a middleman application yet.</p></div>`;
+      return;
+    }
+    box.innerHTML = `<div class="card">
+      <p><strong>Status:</strong> <span class="badge ${data.status==='approved'?'high':data.status==='rejected'?'low':'warn'}">${esc(data.status)}</span></p>
+      <p class="muted" style="margin-top:8px">Submitted: ${data.created_at ? new Date(data.created_at).toLocaleString() : "—"}</p>
+      <p class="dim">Name: ${esc(data.display_name)} · Roblox: ${esc(data.roblox_username)}</p>
+    </div>`;
+  } catch (e) {
+    box.innerHTML = `<div class="empty"><h3>Status unavailable</h3><p>${esc(e.message)}</p></div>`;
+  }
+}
+
+$("submitMM").onclick = async () => {
+  if (!user) { toast("Sign in to apply"); go("login"); return; }
+  const display_name = $("mmName").value.trim();
+  const roblox_username = $("mmRoblox").value.trim();
+  const experience = $("mmExp").value.trim();
+  const reason = $("mmReason").value.trim();
+  if (!display_name || !roblox_username || !reason) return toast("Please fill required fields");
+  try {
+    const { error } = await db.from("middleman_applications").insert({
+      user_id: user.id, display_name, roblox_username, experience, reason, status: "pending"
+    });
+    if (error) throw error;
+    toast("Application submitted");
+    $("mmName").value = $("mmRoblox").value = $("mmExp").value = $("mmReason").value = "";
+    loadMMStatus();
+  } catch (e) {
+    toast(e.message || "Could not submit — ensure the middleman_applications table exists");
+  }
+};
+
+function renderMiddleman() {
+  loadMMDirectory();
+}
+
+/* Notifications (best-effort) */
+async function loadNotifications() {
+  const box = $("notifList");
+  if (!user) {
+    box.innerHTML = `<div class="empty"><h3>Sign in required</h3><p>Notifications are tied to your account.</p></div>`;
+    return;
+  }
+  try {
+    const { data, error } = await db.from("notifications").select("*").eq("user_id", user.id).order("created_at", { ascending: false }).limit(50);
+    if (error) throw error;
+    if (!data?.length) {
+      box.innerHTML = `<div class="empty"><h3>No notifications</h3><p>You are all caught up.</p></div>`;
+      $("notifBadge").classList.add("hidden");
+      return;
+    }
+    const unread = data.filter(n => !n.read).length;
+    if (unread) { $("notifBadge").textContent = unread; $("notifBadge").classList.remove("hidden"); }
+    else $("notifBadge").classList.add("hidden");
+    box.innerHTML = data.map(n => `
+      <div class="card" style="margin-bottom:8px;opacity:${n.read?0.7:1}">
+        <strong>${esc(n.title || "Notification")}</strong>
+        <p class="muted" style="font-size:0.85rem;margin-top:4px">${esc(n.body || "")}</p>
+        <p class="dim">${n.created_at ? new Date(n.created_at).toLocaleString() : ""}</p>
+      </div>`).join("");
+  } catch (e) {
+    box.innerHTML = `<div class="empty"><h3>Notifications</h3><p>Create the notifications table (see migration SQL) to enable this feature.</p></div>`;
+  }
+}
+$("markAllRead").onclick = async () => {
+  if (!user) return;
+  try {
+    await db.from("notifications").update({ read: true }).eq("user_id", user.id).eq("read", false);
+    loadNotifications();
+    toast("Marked as read");
+  } catch (e) { toast(e.message); }
+};
+
+/* Profile & Settings */
+async function loadProfileView() {
+  if (!user) { go("login"); return; }
+  const p = await ensureProfile();
+  $("profileName").textContent = p?.username || "Trader";
+  $("profileRoblox").textContent = p?.roblox_username ? "Roblox: " + p.roblox_username : "";
+  $("profileJoined").textContent = user.created_at ? "Joined " + new Date(user.created_at).toLocaleDateString() : "";
+  $("profileAvatar").textContent = (p?.username || "?").charAt(0).toUpperCase();
+  const mine = listings.filter(l => l.user_id === user.id);
+  $("profileListings").innerHTML = mine.length ? mine.map(l => postCard(l, true)).join("") :
+    `<div class="empty"><h3>No listings yet</h3><p>Your trading posts will show here.</p></div>`;
+}
+
+function loadSettings() {
+  if (!user) { go("login"); return; }
+  ensureProfile().then(p => {
+    $("setDisplayName").value = p?.username || "";
+    $("setRoblox").value = p?.roblox_username || "";
+    $("setBio").value = p?.bio || "";
+    $("setEmail").value = user.email || "";
+  });
+}
+$("saveProfileBtn").onclick = async () => {
+  if (!user) return;
+  try {
+    await ensureProfile({
+      username: $("setDisplayName").value.trim() || "Trader",
+      roblox_username: $("setRoblox").value.trim() || null,
+      bio: $("setBio").value.trim() || null
+    });
+    toast("Profile saved");
+  } catch (e) { toast(e.message); }
+};
+$("changePassBtn").onclick = async () => {
+  if (!user?.email) return;
+  const { error } = await db.auth.resetPasswordForEmail(user.email, {
+    redirectTo: window.location.origin + window.location.pathname
+  });
+  if (error) toast(error.message);
+  else toast("Password reset email sent");
+};
+$("logoutSettings").onclick = () => $("logoutBtn").click();
+$("forgotBtn").onclick = async () => {
+  const email = $("emailIn").value.trim();
+  if (!email) return toast("Enter your email first");
+  const { error } = await db.auth.resetPasswordForEmail(email, {
+    redirectTo: window.location.origin + window.location.pathname
+  });
+  if (error) toast(error.message);
+  else toast("Check your email for the reset link");
+};
+
+/* Auth */
+$("signInForm").onsubmit = async e => {
+  e.preventDefault();
+  const { data, error } = await db.auth.signInWithPassword({
+    email: $("emailIn").value, password: $("passIn").value
+  });
+  if (error) {
+    $("authMsg").textContent = error.message;
+    $("authMsg").classList.remove("hidden");
+    return;
+  }
+  user = data.user;
+  await checkAdmin();
+  await ensureProfile();
+  await loadFavs();
+  await loadListings();
+  $("authMsg").classList.add("hidden");
+  toast("Signed in");
+  go("profile");
+};
+
+$("signUpForm").onsubmit = async e => {
+  e.preventDefault();
+  const name = $("newName").value.trim();
+  const { data, error } = await db.auth.signUp({
+    email: $("newEmail").value,
+    password: $("newPass").value,
+    options: {
+      data: { username: name },
+      emailRedirectTo: window.location.origin + window.location.pathname
+    }
+  });
+  if (error) {
+    $("authMsg").textContent = error.message;
+    $("authMsg").classList.remove("hidden");
+    return;
+  }
+  if (data.session) {
+    user = data.user;
+    await checkAdmin();
+    await ensureProfile({ username: name });
+    toast("Account created");
+    go("profile");
+  } else {
+    $("authMsg").textContent = "Account created. Please confirm your email, then sign in.";
+    $("authMsg").classList.remove("hidden");
+  }
+};
+
+/* Admin */
+function renderAdmin() {
+  if (!admin) {
+    $("page-admin").innerHTML = `<div class="empty"><h3>Access denied</h3><p>Only verified administrators can open this dashboard.</p></div>`;
+    return;
+  }
+  $("aGames").textContent = games.length;
+  $("aItems").textContent = items.length;
+  renderAdminGames();
+  renderAdminItems();
+  loadAdminExtras();
+}
+
+document.querySelectorAll("[data-admin-tab]").forEach(b => b.onclick = () => {
+  document.querySelectorAll("[data-admin-tab]").forEach(x => x.classList.remove("active"));
+  b.classList.add("active");
+  adminTab = b.dataset.adminTab;
+  ["games","items","listings","middlemen","announcements"].forEach(t => {
+    const el = $("admin-" + t);
+    if (el) el.classList.toggle("hidden", t !== adminTab);
+  });
+});
+
+function renderAdminGames() {
+  $("adminGameList").innerHTML = games.map(g => `
+    <div class="card">
+      <strong>${esc(g.name)}</strong>
+      <p class="muted" style="font-size:0.8rem">${esc((g.description||"").slice(0,80))}</p>
+      <div style="margin-top:8px;display:flex;gap:6px">
+        <button class="btn sm alt" onclick='editGame(${JSON.stringify(g).replace(/'/g,"&#39;")})'>Edit</button>
+        <button class="btn sm danger" onclick="deleteGame(${g.id})">Delete</button>
+      </div>
+    </div>`).join("") || `<div class="empty">No games</div>`;
+}
+window.editGame = (g) => {
+  $("gId").value = g.id;
+  $("gName").value = g.name || "";
+  $("gDesc").value = g.description || "";
+  $("gImage").value = g.image_url || "";
+  $("gTitle").textContent = "Edit Game";
+  go("admin");
+};
+$("clearGame").onclick = () => {
+  $("gId").value = ""; $("gName").value = $("gDesc").value = $("gImage").value = "";
+  $("gTitle").textContent = "Add Game";
+};
+$("saveGame").onclick = async () => {
+  const id = $("gId").value;
+  const row = {
+    name: $("gName").value.trim(),
+    description: $("gDesc").value.trim() || null,
+    image_url: $("gImage").value.trim() || null
+  };
+  if (!row.name) return toast("Name required");
+  let error;
+  if (id) ({ error } = await db.from("games").update(row).eq("id", id));
+  else ({ error } = await db.from("games").insert(row));
+  if (error) return toast(error.message);
+  toast("Game saved");
+  $("clearGame").click();
+  await catalog();
+  renderAdminGames();
+};
+window.deleteGame = async (id) => {
+  if (!confirm("Delete this game?")) return;
+  const { error } = await db.from("games").delete().eq("id", id);
+  if (error) return toast(error.message);
+  toast("Deleted");
+  await catalog();
+  renderAdminGames();
+};
+
+function renderAdminItems() {
+  fillGameSelects();
+  $("adminItemList").innerHTML = items.map(it => {
+    const gname = it.games?.name || games.find(g => g.id === it.game_id)?.name || "—";
+    return `<tr>
+      <td>${esc(it.name)}</td><td>${esc(gname)}</td><td>${it.value ?? "—"}</td><td>${esc(it.demand||"")}</td>
+      <td>
+        <button class="btn sm alt" onclick="editItem(${it.id})">Edit</button>
+        <button class="btn sm danger" onclick="deleteItem(${it.id})">Del</button>
+      </td></tr>`;
+  }).join("");
+}
+window.editItem = (id) => {
+  const it = items.find(x => Number(x.id) === Number(id));
+  if (!it) return;
+  $("iId").value = it.id;
+  $("iGame").value = it.game_id;
+  $("iName").value = it.name;
+  $("iValue").value = it.value ?? "";
+  $("iRarity").value = it.rarity || "Common";
+  $("iDemand").value = it.demand || "Normal";
+  $("iDesc").value = it.description || "";
+  $("iImage").value = it.image_url || "";
+  $("iTitle").textContent = "Edit Item";
+  go("admin");
+  document.querySelectorAll("[data-admin-tab]").forEach(x => x.classList.toggle("active", x.dataset.adminTab === "items"));
+  ["games","items","listings","middlemen","announcements"].forEach(t => $("admin-"+t)?.classList.toggle("hidden", t !== "items"));
+};
+$("clearItem").onclick = () => {
+  $("iId").value = ""; $("iName").value = $("iValue").value = $("iDesc").value = $("iImage").value = "";
+  $("iTitle").textContent = "Add Item";
+};
+$("saveItem").onclick = async () => {
+  const id = $("iId").value;
+  const row = {
+    game_id: $("iGame").value || null,
+    name: $("iName").value.trim(),
+    value: parseFloat($("iValue").value) || 0,
+    rarity: $("iRarity").value,
+    demand: $("iDemand").value,
+    description: $("iDesc").value.trim() || null,
+    image_url: $("iImage").value.trim() || null
+  };
+  if (!row.name || !row.game_id) return toast("Name and game required");
+  let error;
+  if (id) ({ error } = await db.from("items").update(row).eq("id", id));
+  else ({ error } = await db.from("items").insert(row));
+  if (error) return toast(error.message);
+  toast("Item saved");
+  $("clearItem").click();
+  await catalog();
+  renderAdminItems();
+};
+window.deleteItem = async (id) => {
+  if (!confirm("Delete this item?")) return;
+  const { error } = await db.from("items").delete().eq("id", id);
+  if (error) return toast(error.message);
+  toast("Deleted");
+  await catalog();
+  renderAdminItems();
+};
+
+async function loadAdminExtras() {
+  // Listings moderation
+  $("adminListingsBox").innerHTML = listings.slice(0, 30).map(l => postCard(l, true)).join("") ||
+    `<div class="empty">No listings</div>`;
+
+  // Middleman applications
+  try {
+    const { data } = await db.from("middleman_applications").select("*, profiles(username)").order("created_at", { ascending: false });
+    $("aPending").textContent = (data || []).filter(m => m.status === "pending").length;
+    $("adminMMBox").innerHTML = (data || []).map(m => `
+      <div class="card" style="margin-bottom:10px">
+        <strong>${esc(m.display_name)}</strong> · ${esc(m.roblox_username)}
+        <span class="badge ${m.status==='approved'?'high':m.status==='rejected'?'low':'warn'}">${esc(m.status)}</span>
+        <p class="muted" style="font-size:0.85rem;margin:6px 0">${esc(m.reason || "")}</p>
+        ${m.status === "pending" ? `
+          <button class="btn sm" onclick="setMMStatus(${m.id},'approved')">Approve</button>
+          <button class="btn sm danger" onclick="setMMStatus(${m.id},'rejected')">Reject</button>` : ""}
+      </div>`).join("") || `<div class="empty">No applications</div>`;
+  } catch {
+    $("adminMMBox").innerHTML = `<div class="empty"><p>middleman_applications table not found. Run the migration SQL.</p></div>`;
+    $("aPending").textContent = "—";
+  }
+
+  // Announcements
+  try {
+    const { data } = await db.from("announcements").select("*").order("created_at", { ascending: false });
+    $("adminAnnList").innerHTML = (data || []).map(a => `
+      <div class="card" style="margin-bottom:8px">
+        <strong>${esc(a.title)}</strong>
+        <p class="muted">${esc(a.body || "")}</p>
+        <button class="btn sm danger" onclick="deleteAnn(${a.id})">Delete</button>
+      </div>`).join("") || `<div class="empty">No announcements</div>`;
+    // also show on home
+    if (data?.length) {
+      $("homeAnnouncements").innerHTML = data.slice(0, 5).map(a => `
+        <div class="card" style="margin-bottom:8px"><strong>${esc(a.title)}</strong><p class="muted">${esc(a.body||"")}</p></div>`).join("");
+    }
+  } catch {
+    $("adminAnnList").innerHTML = `<div class="empty"><p>announcements table not found.</p></div>`;
+  }
+}
+
+window.setMMStatus = async (id, status) => {
+  const { error } = await db.from("middleman_applications").update({ status }).eq("id", id);
+  if (error) return toast(error.message);
+  toast("Updated");
+  loadAdminExtras();
+};
+$("saveAnn").onclick = async () => {
+  const title = $("annTitle").value.trim();
+  const body = $("annBody").value.trim();
+  if (!title) return toast("Title required");
+  const { error } = await db.from("announcements").insert({ title, body, author_id: user?.id });
+  if (error) return toast(error.message || "Create announcements table first");
+  toast("Published");
+  $("annTitle").value = $("annBody").value = "";
+  loadAdminExtras();
+};
+window.deleteAnn = async (id) => {
+  if (!confirm("Delete announcement?")) return;
+  await db.from("announcements").delete().eq("id", id);
+  loadAdminExtras();
+};
+
+/* Auth state */
+db.auth.onAuthStateChange(async (ev, session) => {
+  user = session?.user || null;
+  if (ev === "SIGNED_OUT") { admin = false; favs = []; }
+  await checkAdmin();
+  if (user) { await ensureProfile(); await loadFavs(); }
+  setAuthUI();
+});
+
+async function start() {
+  try {
+    const { data: { session } } = await db.auth.getSession();
+    user = session?.user || null;
+    await checkAdmin();
+    await catalog();
+    if (user) {
+      await ensureProfile();
+      await loadFavs();
+    }
+    await loadListings();
+    setAuthUI();
+  } catch (e) {
+    console.error(e);
+    toast("Startup error: " + (e.message || e));
+  }
+}
+start();
+</script>
+</body>
+</html>
