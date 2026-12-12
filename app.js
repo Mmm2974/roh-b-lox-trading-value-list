@@ -168,27 +168,58 @@ function renderValues(){
       </button>
     </div>`).join(""):empty("No items found. The catalogue will appear when an admin adds games and items.");
 }
+
 function renderPostCard(post){
   const owner=profileById(post.user_id);
   const offered=itemList(post,"offering_items");
   const wanted=itemList(post,"wanted_catalog_items");
   const mine=post.user_id===state.user.id;
   const saved=state.listingFavorites.some(f=>String(f.listing_id)===String(post.id));
+
+  const renderTradeItems=(items,fallback)=>{
+    if(!items.length){
+      return `<div class="trade-items-empty">${esc(fallback||"Not specified")}</div>`;
+    }
+
+    return `<div class="trade-item-grid">${items.map(x=>{
+      const catalogItem=itemById(x.id);
+      const name=x.name||catalogItem?.name||"Item";
+      const image=x.image_url||catalogItem?.image_url||"";
+      const value=x.value??catalogItem?.value??0;
+
+      return `
+        <div class="trade-item-card">
+          <div class="trade-item-image">
+            <span>No image</span>
+            ${image?`<img src="${esc(image)}" alt="${esc(name)}" loading="lazy" onerror="this.style.display='none'">`:""}
+          </div>
+          <div class="trade-item-name">${esc(name)}</div>
+          <div class="trade-item-value">${money(value)} value</div>
+        </div>`;
+    }).join("")}</div>`;
+  };
+
   return `<article class="post">
     <div class="post-top">
-      <div><strong>${esc(owner?.username||"Community member")}</strong>
+      <div>
+        <strong>${esc(owner?.username||"Community member")}</strong>
         <div class="muted small">${esc(gameName(post.game_id))} · ${new Date(post.created_at).toLocaleString()}</div>
       </div>
       <span class="pill ${postStatus(post)==="active"?"green":""}">${esc(postStatus(post))}</span>
     </div>
+
     ${post.description?`<p style="margin-top:12px">${esc(post.description)}</p>`:""}
     ${post.external_game?`<p class="muted small">Other game: ${esc(post.external_game)}</p>`:""}
-    <div class="small muted" style="margin-top:12px">OFFERING</div>
-    <div class="post-items">${offered.length?offered.map(x=>`<span class="post-item">${esc(x.name)} · ${money(x.value)}</span>`).join(""):esc(post.offered_items||post.offering||"Not specified")}</div>
-    <div class="small muted">LOOKING FOR</div>
-    <div class="post-items">${wanted.length?wanted.map(x=>`<span class="post-item">${esc(x.name)} · ${money(x.value)}</span>`).join(""):esc(post.wanted_items||post.wanting||"Not specified")}</div>
+
+    <div class="trade-section-label">OFFERING</div>
+    ${renderTradeItems(offered,post.offered_items||post.offering)}
+
+    <div class="trade-section-label">LOOKING FOR</div>
+    ${renderTradeItems(wanted,post.wanted_items||post.wanting)}
+
     ${post.contact?`<p class="muted small">Contact: ${esc(post.contact)}</p>`:""}
-    <div class="btn-row" style="margin-top:12px">
+
+    <div class="btn-row" style="margin-top:14px">
       <button class="btn small-btn" onclick="togglePostFavorite(${Number(post.id)})">${saved?"♥ Saved":"♡ Save post"}</button>
       ${mine?`<button class="btn small-btn" onclick="editPost(${Number(post.id)})">Edit</button>
       <button class="btn small-btn danger" onclick="deletePost(${Number(post.id)})">Delete</button>`:""}
@@ -196,6 +227,7 @@ function renderPostCard(post){
     </div>
   </article>`;
 }
+
 function renderPosts(kind){
   const cross=kind==="cross";
   
