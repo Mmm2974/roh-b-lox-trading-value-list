@@ -298,7 +298,7 @@ tr:hover td { background: rgba(255,255,255,.02); }
 }
 .avatar {
   width: 80px; height: 80px; border-radius: 50%; background: var(--bg3);
-    border: 2px solid var(--border2); object-fit: cover;
+  border: 2px solid var(--border2); object-fit: cover;
   display: flex; align-items: center; justify-content: center;
   font-size: 1.8rem; font-weight: 700; color: var(--primary2);
 }
@@ -516,7 +516,7 @@ tr:hover td { background: rgba(255,255,255,.02); }
       <div class="form" style="max-width:560px">
         <input type="hidden" id="listingId">
         <div class="field">
-          <label>Game</label>
+          <label>Game (optional for cross-trades)</label>
           <select id="listingGame" required></select>
         </div>
         <div class="field">
@@ -598,7 +598,7 @@ tr:hover td { background: rgba(255,255,255,.02); }
     <!-- NOTIFICATIONS -->
     <section class="page" id="page-notifications">
       <div class="head">
-                <div><h2>Notifications</h2></div>
+        <div><h2>Notifications</h2></div>
         <button class="btn alt sm" id="markAllRead">Mark all read</button>
       </div>
       <div id="notifList"></div>
@@ -759,14 +759,15 @@ const db = window.supabase.createClient(DB_URL, DB_KEY, {
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeError = e => e?.message || "Something went wrong. Please try again.";
 
 let user = null, admin = false;
 let games = [], items = [], listings = [], favs = [];
 let offerItems = [], wantItems = [];
 let createType = "regular";
 let mmTab = "list", favTab = "items", adminTab = "games";
-
-function toast(msg) {
+let authCheckVersion = 0;
+  function toast(msg) {
   const t = $("toast");
   t.textContent = msg;
   t.classList.add("show");
@@ -777,7 +778,11 @@ function go(page) {
   document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
   const el = $("page-" + page);
   if (el) el.classList.add("active");
-  document.querySelectorAll("[data-page]").forEach(b => b.classList.toggle("active", b.dataset.page === page));
+
+  document.querySelectorAll("[data-page]").forEach(b =>
+    b.classList.toggle("active", b.dataset.page === page)
+  );
+
   $("crumb").textContent = page.replace(/([A-Z])/g, " $1").replace(/^./, s => s.toUpperCase());
   $("side").classList.remove("open");
   $("overlay").classList.remove("open");
@@ -794,7 +799,6 @@ function go(page) {
   if (page === "calculator") populateCalcGames();
 }
 
-// Mobile nav
 $("hamburger").onclick = () => {
   $("side").classList.toggle("open");
   $("overlay").classList.toggle("open");
@@ -803,69 +807,115 @@ $("overlay").onclick = () => {
   $("side").classList.remove("open");
   $("overlay").classList.remove("open");
 };
-document.querySelectorAll("[data-page]").forEach(b => b.onclick = () => go(b.dataset.page));
+document.querySelectorAll("[data-page]").forEach(b => {
+  b.onclick = () => go(b.dataset.page);
+});
 
 function setAuthUI() {
   $("accountBtn").textContent = user ? "My account" : "Sign in";
   $("accountBtn").onclick = () => go(user ? "profile" : "login");
   $("logoutBtn").classList.toggle("hidden", !user);
   $("authNavBtn").textContent = user ? "Account" : "Sign in";
-  $("adminLink").classList.toggle("hidden", !admin);
+  $("adminLink").classList.toggle("hidden", !admin || !user);
 }
+
 $("logoutBtn").onclick = async () => {
-  await db.auth.signOut();
-  user = null; admin = false;
+  const { error } = await db.auth.signOut();
+  if (error) return toast(error.message);
+  user = null;
+  admin = false;
+  favs = [];
   setAuthUI();
   go("home");
   toast("Signed out");
 };
 
+/* Admin check: verifies the signed-in user's own admin_users row. */
 async function checkAdmin() {
+  const checkedUserId = user?.id || null;
   admin = false;
-  if (user) {
-    const { data, error } = await db.from("admin_users").select("user_id").eq("user_id", user.id).maybeSingle();
-    admin = !!(data && !error);
+
+  if (checkedUserId) {
+    try {
+      const { data, error } = await db
+        .from("admin_users")
+        .select("user_id")
+        .eq("user_id", checkedUserId)
+        .maybeSingle();
+
+      if (!error && data?.user_id === checkedUserId) admin = true;
+      if (error) console.error("Admin verification:", error.message);
+    } catch (e) {
+      console.error("Admin verification:", e);
+    }
   }
+
+  if (!user || user.id !== checkedUserId) admin = false;
   setAuthUI();
+  return admin;
 }
 
 async function ensureProfile(extra = {}) {
   if (!user) return null;
-  const { data: existing } = await db.from("profiles").select("*").eq("id", user.id).maybeSingle();
+
+  const { data: existing } = await db
+    .from("profiles")
+    .select("*")
+    .eq("id", user.id)
+    .maybeSingle();
+
   const row = {
     id: user.id,
-    username: extra.username || existing?.username || (user.user_metadata?.username) || user.email?.split("@")[0] || "Trader",
+    username: extra.username || existing?.username ||
+      user.user_metadata?.username || user.email?.split("@")[0] || "Trader",
     roblox_username: extra.roblox_username ?? existing?.roblox_username ?? null,
     bio: extra.bio ?? existing?.bio ?? null,
     avatar_url: existing?.avatar_url ?? null
   };
-  const { data, error } = await db.from("profiles").upsert(row, { onConflict: "id" }).select().single();
-  if (error) console.warn("profile upsert", error);
+
+  const { data, error } = await db
+    .from("profiles")
+    .upsert(row, { onConflict: "id" })
+    .select()
+    .single();
+
+  if (error) console.warn("Profile update:", error.message);
   return data || row;
 }
 
+/* Catalogue */
 async function catalog() {
   const [g, i] = await Promise.all([
     db.from("games").select("*").order("name"),
     db.from("items").select("*, games(name)").order("name")
   ]);
+
+  if (g.error) console.error("Games:", g.error.message);
+  if (i.error) console.error("Items:", i.error.message);
+
   games = g.data || [];
   items = i.data || [];
+
   $("statGames").textContent = games.length;
   $("statItems").textContent = items.length;
+
   renderGames();
   renderItems();
   fillGameSelects();
 }
 
 function fillGameSelects() {
-  const opts = `<option value="">All games</option>` + games.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join("");
+  const opts = `<option value="">All games</option>` +
+    games.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join("");
+
   ["gameFilter", "marketGameFilter", "listingGame", "iGame", "calcGame"].forEach(id => {
     const el = $(id);
     if (!el) return;
+
     const cur = el.value;
     if (id === "listingGame" || id === "iGame" || id === "calcGame") {
-      el.innerHTML = `<option value="">Select game</option>` + games.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join("");
+      el.innerHTML = `<option value="">Select game</option>` +
+        games.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join("");
     } else {
       el.innerHTML = opts;
     }
@@ -877,14 +927,21 @@ function renderGames() {
   const q = ($("gameSearch")?.value || "").toLowerCase();
   const list = games.filter(g => !q || g.name.toLowerCase().includes(q));
   const box = $("gamesGrid");
+
   if (!list.length) {
-    box.innerHTML = `<div class="empty" style="grid-column:1/-1"><h3>No games yet</h3><p>Administrators can add games from the Admin Dashboard. The directory starts empty.</p></div>`;
+    box.innerHTML = `<div class="empty" style="grid-column:1/-1">
+      <h3>No games yet</h3>
+      <p>Administrators can add games from the Admin Dashboard. The directory starts empty.</p>
+    </div>`;
     return;
   }
+
   box.innerHTML = list.map(g => `
     <div class="card">
       <div class="card-item">
-        ${g.image_url ? `<img src="${esc(g.image_url)}" alt="" class="thumb" onerror="this.style.display='none'">` : `<div class="thumb" style="display:flex;align-items:center;justify-content:center;font-size:1.4rem">🎮</div>`}
+        ${g.image_url
+          ? `<img src="${esc(g.image_url)}" alt="" class="thumb" onerror="this.style.display='none'">`
+          : `<div class="thumb" style="display:flex;align-items:center;justify-content:center;font-size:1.4rem">🎮</div>`}
         <div class="meta">
           <h3>${esc(g.name)}</h3>
           <p class="muted" style="font-size:0.8rem">${esc((g.description || "").slice(0, 100))}</p>
@@ -898,19 +955,21 @@ function filterByGame(id) {
   go("values");
   $("gameFilter").value = id;
   renderItems();
-  }
+}
 
 function renderItems() {
   const q = ($("itemSearch")?.value || "").toLowerCase();
   const gf = $("gameFilter")?.value || "";
   const df = $("demandFilter")?.value || "";
   const sort = $("sortBy")?.value || "name";
+
   let list = items.filter(it => {
     if (q && !it.name.toLowerCase().includes(q)) return false;
     if (gf && String(it.game_id) !== String(gf)) return false;
     if (df && it.demand !== df) return false;
     return true;
   });
+
   if (sort === "value_desc") list.sort((a,b) => (b.value||0) - (a.value||0));
   else if (sort === "value_asc") list.sort((a,b) => (a.value||0) - (b.value||0));
   else if (sort === "demand") list.sort((a,b) => String(b.demand).localeCompare(String(a.demand)));
@@ -918,15 +977,22 @@ function renderItems() {
 
   const box = $("itemsGrid");
   if (!list.length) {
-    box.innerHTML = `<div class="empty" style="grid-column:1/-1"><h3>No items found</h3><p>Items appear here only after administrators add them. Try another filter or check back later.</p></div>`;
+    box.innerHTML = `<div class="empty" style="grid-column:1/-1">
+      <h3>No items found</h3>
+      <p>Items appear here only after administrators add them. Try another filter or check back later.</p>
+    </div>`;
     return;
   }
+
   box.innerHTML = list.map(it => {
     const gname = it.games?.name || games.find(g => g.id === it.game_id)?.name || "—";
-    const fav = favs.some(f => f.item_id === it.id);
+    const fav = favs.some(f => String(f.item_id) === String(it.id));
+
     return `<div class="card">
       <div class="card-item">
-        ${it.image_url ? `<img src="${esc(it.image_url)}" class="thumb" onerror="this.style.display='none'">` : `<div class="thumb"></div>`}
+        ${it.image_url
+          ? `<img src="${esc(it.image_url)}" class="thumb" onerror="this.style.display='none'">`
+          : `<div class="thumb"></div>`}
         <div class="meta">
           <h3>${esc(it.name)}</h3>
           <p class="muted" style="font-size:0.8rem">${esc(gname)} · ${esc(it.rarity || "—")}</p>
@@ -942,9 +1008,10 @@ function renderItems() {
 }
 
 ["itemSearch","gameFilter","demandFilter","sortBy"].forEach(id => {
-  const el = $(id); if (el) el.oninput = el.onchange = renderItems;
+  const el = $(id);
+  if (el) el.oninput = el.onchange = renderItems;
 });
-$("gameSearch") && ($("gameSearch").oninput = renderGames);
+$("gameSearch").oninput = renderGames;
 
 /* Calculator */
 function populateCalcGames() {
@@ -953,53 +1020,89 @@ function populateCalcGames() {
     const gid = $("calcGame").value;
     const opts = items.filter(i => String(i.game_id) === String(gid))
       .map(i => `<option value="${i.id}">${esc(i.name)} (${i.value ?? 0})</option>`).join("");
+
     $("calcOfferSelect").innerHTML = `<option value="">Select item…</option>` + opts;
     $("calcWantSelect").innerHTML = `<option value="">Select item…</option>` + opts;
-    offerItems = []; wantItems = [];
+    offerItems = [];
+    wantItems = [];
     renderCalc();
   };
 }
+
 $("addOffer").onclick = () => {
   const id = $("calcOfferSelect").value;
-  if (!id) return;
   const it = items.find(i => String(i.id) === String(id));
   if (it) { offerItems.push(it); renderCalc(); }
 };
 $("addWant").onclick = () => {
   const id = $("calcWantSelect").value;
-  if (!id) return;
   const it = items.find(i => String(i.id) === String(id));
   if (it) { wantItems.push(it); renderCalc(); }
 };
+
 function renderCalc() {
   const sum = arr => arr.reduce((s, i) => s + (Number(i.value) || 0), 0);
   const o = sum(offerItems), w = sum(wantItems);
-  $("calcOfferList").innerHTML = offerItems.length ? offerItems.map((it, idx) =>
-    `<div class="calc-item"><span>${esc(it.name)}</span><span>${it.value ?? 0} <button class="btn sm ghost" onclick="offerItems.splice(${idx},1);renderCalc()">✕</button></span></div>`
-  ).join("") : `<div class="dim">No items added</div>`;
-  $("calcWantList").innerHTML = wantItems.length ? wantItems.map((it, idx) =>
-    `<div class="calc-item"><span>${esc(it.name)}</span><span>${it.value ?? 0} <button class="btn sm ghost" onclick="wantItems.splice(${idx},1);renderCalc()">✕</button></span></div>`
-  ).join("") : `<div class="dim">No items added</div>`;
+
+  $("calcOfferList").innerHTML = offerItems.length
+    ? offerItems.map((it, idx) => `<div class="calc-item">
+        <span>${esc(it.name)}</span><span>${it.value ?? 0}
+        <button class="btn sm ghost" onclick="offerItems.splice(${idx},1);renderCalc()">✕</button></span>
+      </div>`).join("")
+    : `<div class="dim">No items added</div>`;
+
+  $("calcWantList").innerHTML = wantItems.length
+    ? wantItems.map((it, idx) => `<div class="calc-item">
+        <span>${esc(it.name)}</span><span>${it.value ?? 0}
+        <button class="btn sm ghost" onclick="wantItems.splice(${idx},1);renderCalc()">✕</button></span>
+      </div>`).join("")
+    : `<div class="dim">No items added</div>`;
+
   $("calcOfferTotal").textContent = o;
   $("calcWantTotal").textContent = w;
+
   const res = $("calcResult");
-  if (!offerItems.length && !wantItems.length) { res.classList.add("hidden"); return; }
+  if (!offerItems.length && !wantItems.length) {
+    res.classList.add("hidden");
+    return;
+  }
+
   res.classList.remove("hidden", "win", "loss", "fair");
   const diff = o - w;
-  if (Math.abs(diff) < 0.01) { res.classList.add("fair"); res.textContent = "Fair trade"; }
-  else if (diff > 0) { res.classList.add("win"); res.textContent = `Win by ${diff.toFixed(2)} (you overpay less / offer more value)`; }
-  else { res.classList.add("loss"); res.textContent = `Loss by ${Math.abs(diff).toFixed(2)}`; }
+
+  if (Math.abs(diff) < 0.01) {
+    res.classList.add("fair");
+    res.textContent = "Fair trade";
+  } else if (diff > 0) {
+    res.classList.add("win");
+    res.textContent = `Win by ${diff.toFixed(2)} (you offer more value)`;
+  } else {
+    res.classList.add("loss");
+    res.textContent = `Loss by ${Math.abs(diff).toFixed(2)}`;
+  }
 }
 
 /* Listings */
 async function loadListings() {
-  const { data, error } = await db.from("listings").select("*, profiles(username)").order("created_at", { ascending: false }).limit(100);
-  if (error) { console.warn(error); listings = []; }
-  else listings = data || [];
+  const { data, error } = await db
+    .from("listings")
+    .select("*, profiles(username)")
+    .order("created_at", { ascending: false })
+    .limit(100);
+
+  if (error) {
+    console.error("Listings:", error.message);
+    listings = [];
+  } else {
+    listings = data || [];
+  }
+
   const regular = listings.filter(l => l.type !== "cross");
   const cross = listings.filter(l => l.type === "cross");
+
   $("statListings").textContent = regular.length;
   $("statCross").textContent = cross.length;
+
   renderHomeFeeds();
   renderMarket();
   renderCross();
@@ -1008,8 +1111,9 @@ async function loadListings() {
 function postCard(l, showActions = false) {
   const isCross = l.type === "cross";
   const uname = l.profiles?.username || "Trader";
-  const gname = games.find(g => g.id === l.game_id)?.name || "—";
+  const gname = games.find(g => String(g.id) === String(l.game_id))?.name || "—";
   const date = l.created_at ? new Date(l.created_at).toLocaleDateString() : "";
+
   return `<div class="list-post">
     <div class="top-row">
       <div>
@@ -1023,8 +1127,8 @@ function postCard(l, showActions = false) {
           <button class="btn sm danger" onclick="deleteListing(${l.id})">Delete</button>
         </div>` : ""}
     </div>
-    <div><span class="dim">Offering:</span> ${esc(l.offering || l.offer || "—")}</div>
-    <div><span class="dim">Wanting:</span> ${esc(l.wanting || l.want || "—")}</div>
+    <div><span class="dim">Offering:</span> ${esc(l.offering || l.offered_items || "—")}</div>
+    <div><span class="dim">Wanting:</span> ${esc(l.wanting || l.wanted_items || "—")}</div>
     ${l.description ? `<p class="muted" style="margin-top:6px;font-size:0.85rem">${esc(l.description)}</p>` : ""}
     ${l.contact ? `<p class="dim" style="margin-top:4px">Contact: ${esc(l.contact)}</p>` : ""}
   </div>`;
@@ -1033,142 +1137,270 @@ function postCard(l, showActions = false) {
 function renderHomeFeeds() {
   const reg = listings.filter(l => l.type !== "cross").slice(0, 4);
   const cr = listings.filter(l => l.type === "cross").slice(0, 4);
-  $("homeListings").innerHTML = reg.length ? reg.map(l => postCard(l)).join("") :
-    `<div class="empty"><h3>No listings yet</h3><p>Be the first to post a regular trade.</p></div>`;
-  $("homeCross").innerHTML = cr.length ? cr.map(l => postCard(l)).join("") :
-    `<div class="empty"><h3>No cross-trades yet</h3><p>Cross-trading posts appear only in this section.</p></div>`;
+
+  $("homeListings").innerHTML = reg.length
+    ? reg.map(l => postCard(l)).join("")
+    : `<div class="empty"><h3>No listings yet</h3><p>Be the first to post a regular trade.</p></div>`;
+
+  $("homeCross").innerHTML = cr.length
+    ? cr.map(l => postCard(l)).join("")
+    : `<div class="empty"><h3>No cross-trades yet</h3><p>Cross-trading posts appear only in this section.</p></div>`;
 }
 
 function renderMarket() {
   const q = ($("marketSearch")?.value || "").toLowerCase();
   const gf = $("marketGameFilter")?.value || "";
   let list = listings.filter(l => l.type !== "cross");
-  if (q) list = list.filter(l => (l.offering||"").toLowerCase().includes(q) || (l.wanting||"").toLowerCase().includes(q) || (l.description||"").toLowerCase().includes(q));
+
+  if (q) list = list.filter(l =>
+    (l.offering||l.offered_items||"").toLowerCase().includes(q) ||
+    (l.wanting||l.wanted_items||"").toLowerCase().includes(q) ||
+    (l.description||"").toLowerCase().includes(q)
+  );
   if (gf) list = list.filter(l => String(l.game_id) === String(gf));
-  $("marketList").innerHTML = list.length ? list.map(l => postCard(l, true)).join("") :
-    `<div class="empty"><h3>No regular listings</h3><p>Create one or wait for the community.</p></div>`;
+
+  $("marketList").innerHTML = list.length
+    ? list.map(l => postCard(l, true)).join("")
+    : `<div class="empty"><h3>No regular listings</h3><p>Create one or wait for the community.</p></div>`;
 }
-$("marketSearch") && ($("marketSearch").oninput = renderMarket);
-$("marketGameFilter") && ($("marketGameFilter").onchange = renderMarket);
+
+$("marketSearch").oninput = renderMarket;
+$("marketGameFilter").onchange = renderMarket;
 
 function renderCross() {
   const q = ($("crossSearch")?.value || "").toLowerCase();
   let list = listings.filter(l => l.type === "cross");
-  if (q) list = list.filter(l => (l.offering||"").toLowerCase().includes(q) || (l.wanting||"").toLowerCase().includes(q));
-  $("crossList").innerHTML = list.length ? list.map(l => postCard(l, true)).join("") :
-    `<div class="empty"><h3>No cross-trading posts</h3><p>This feed is completely separate from the regular Marketplace.</p></div>`;
+
+  if (q) list = list.filter(l =>
+    (l.offering||l.offered_items||"").toLowerCase().includes(q) ||
+    (l.wanting||l.wanted_items||"").toLowerCase().includes(q)
+  );
+
+  $("crossList").innerHTML = list.length
+    ? list.map(l => postCard(l, true)).join("")
+    : `<div class="empty"><h3>No cross-trading posts</h3><p>This feed is completely separate from the regular Marketplace.</p></div>`;
 }
-$("crossSearch") && ($("crossSearch").oninput = renderCross);
+
+$("crossSearch").oninput = renderCross;
 
 function openCreate(type) {
-  if (!user) { toast("Sign in to create a listing"); go("login"); return; }
+  if (!user) {
+    toast("Sign in to create a listing");
+    go("login");
+    return;
+  }
+
   createType = type;
   $("createTitle").textContent = type === "cross" ? "New Cross-Trade" : "New Listing";
   $("listingId").value = "";
-  $("listingOffer").value = $("listingWant").value = $("listingDesc").value = $("listingContact").value = "";
+  $("listingOffer").value = "";
+  $("listingWant").value = "";
+  $("listingDesc").value = "";
+  $("listingContact").value = "";
+
   fillGameSelects();
+  $("listingGame").required = false;
+  $("listingGame").disabled = games.length === 0;
   go("create");
 }
 
+/* Fixed: game selection is optional because the games table may be empty. */
 $("saveListing").onclick = async () => {
   if (!user) return toast("Sign in required");
-  const game_id = $("listingGame").value;
+
+  const gameValue = $("listingGame").value;
   const offering = $("listingOffer").value.trim();
   const wanting = $("listingWant").value.trim();
-  if (!game_id || !offering || !wanting) return toast("Game, offering and wanting are required");
+
+  if (!offering || !wanting) {
+    return toast("Offering and wanting are required");
+  }
+
   const row = {
     user_id: user.id,
-    game_id: Number(game_id) || game_id,
-    offering, wanting,
+    game_id: gameValue ? Number(gameValue) : null,
+    offering,
+    wanting,
     description: $("listingDesc").value.trim() || null,
     contact: $("listingContact").value.trim() || null,
     type: createType === "cross" ? "cross" : "regular",
     status: "active"
   };
-  const { error } = await db.from("listings").insert(row);
-  if (error) return toast(error.message);
-  toast("Listing published");
-  await loadListings();
-  go(createType === "cross" ? "cross" : "market");
+
+  const button = $("saveListing");
+  button.disabled = true;
+  button.textContent = "Publishing…";
+
+  try {
+    const { error } = await db.from("listings").insert(row);
+    if (error) throw error;
+
+    toast("Listing published");
+    await loadListings();
+    go(createType === "cross" ? "cross" : "market");
+  } catch (e) {
+    console.error("Publish listing:", e);
+    toast(safeError(e));
+  } finally {
+    button.disabled = false;
+    button.textContent = "Publish Listing";
+  }
 };
 
-window.deleteListing = async (id) => {
+window.deleteListing = async id => {
+  if (!user) return toast("Sign in required");
   if (!confirm("Delete this listing?")) return;
+
   const { error } = await db.from("listings").delete().eq("id", id);
   if (error) return toast(error.message);
+
   toast("Deleted");
   await loadListings();
 };
-
-/* Favorites */
+  /* Favorites */
 async function loadFavs() {
-  if (!user) { favs = []; return; }
-  const { data } = await db.from("favorites").select("*").eq("user_id", user.id);
+  if (!user) {
+    favs = [];
+    return;
+  }
+
+  const { data, error } = await db
+    .from("favorites")
+    .select("*")
+    .eq("user_id", user.id);
+
+  if (error) {
+    console.error("Favorites:", error.message);
+    favs = [];
+    return;
+  }
+
   favs = data || [];
 }
-window.toggleFavItem = async (itemId) => {
+
+/* Fixed: favorites are identified by user_id + item_id, not an id column. */
+window.toggleFavItem = async itemId => {
   if (!user) return toast("Sign in to favorite");
-  const existing = favs.find(f => f.item_id === itemId);
-  if (existing) {
-    await db.from("favorites").delete().eq("id", existing.id);
-  } else {
-    await db.from("favorites").insert({ user_id: user.id, item_id: itemId, type: "item" });
+
+  const existing = favs.find(f => String(f.item_id) === String(itemId));
+
+  try {
+    if (existing) {
+      const { error } = await db
+        .from("favorites")
+        .delete()
+        .eq("user_id", user.id)
+        .eq("item_id", itemId);
+
+      if (error) throw error;
+    } else {
+      const { error } = await db.from("favorites").insert({
+        user_id: user.id,
+        item_id: itemId,
+        type: "item"
+      });
+
+      if (error) throw error;
+    }
+
+    await loadFavs();
+    renderItems();
+
+    if ($("page-favorites").classList.contains("active")) {
+      renderFavorites();
+    }
+
+    toast(existing ? "Removed from favorites" : "Added to favorites");
+  } catch (e) {
+    console.error("Favorite update:", e);
+    toast(safeError(e));
   }
-  await loadFavs();
-  renderItems();
-  if ($("page-favorites").classList.contains("active")) renderFavorites();
-  toast(existing ? "Removed from favorites" : "Added to favorites");
 };
 
 function renderFavorites() {
   if (!user) {
-    $("favContent").innerHTML = `<div class="empty"><h3>Sign in required</h3><p>Favorites are saved to your account.</p></div>`;
+    $("favContent").innerHTML = `<div class="empty">
+      <h3>Sign in required</h3><p>Favorites are saved to your account.</p>
+    </div>`;
     return;
   }
+
   const itemFavs = favs.filter(f => f.item_id || f.type === "item");
+
   if (favTab === "items") {
-    const ids = itemFavs.map(f => f.item_id);
-    const list = items.filter(i => ids.includes(i.id));
-    $("favContent").innerHTML = list.length ? list.map(it => {
-      const gname = it.games?.name || "—";
-      return `<div class="card card-item" style="margin-bottom:10px">
-        ${it.image_url ? `<img src="${esc(it.image_url)}" class="thumb">` : `<div class="thumb"></div>`}
-        <div class="meta"><h3>${esc(it.name)}</h3><p class="muted">${esc(gname)} · ${it.value ?? "—"}</p>
-        <button class="btn sm ghost" onclick="toggleFavItem(${it.id})">Remove</button></div></div>`;
-    }).join("") : `<div class="empty"><h3>No favorite items</h3><p>Star items on the Value List to save them here.</p></div>`;
+    const ids = itemFavs.map(f => String(f.item_id));
+    const list = items.filter(i => ids.includes(String(i.id)));
+
+    $("favContent").innerHTML = list.length
+      ? list.map(it => {
+          const gname = it.games?.name || games.find(g => String(g.id) === String(it.game_id))?.name || "—";
+
+          return `<div class="card card-item" style="margin-bottom:10px">
+            ${it.image_url
+              ? `<img src="${esc(it.image_url)}" class="thumb">`
+              : `<div class="thumb"></div>`}
+            <div class="meta">
+              <h3>${esc(it.name)}</h3>
+              <p class="muted">${esc(gname)} · ${it.value ?? "—"}</p>
+              <button class="btn sm ghost" onclick="toggleFavItem(${it.id})">Remove</button>
+            </div>
+          </div>`;
+        }).join("")
+      : `<div class="empty"><h3>No favorite items</h3>
+          <p>Star items on the Value List to save them here.</p></div>`;
   } else {
-    $("favContent").innerHTML = `<div class="empty"><h3>Coming soon</h3><p>Listing favorites will appear here.</p></div>`;
+    $("favContent").innerHTML = `<div class="empty">
+      <h3>No saved listings yet</h3>
+      <p>Listing favorites are not enabled in this version.</p>
+    </div>`;
   }
 }
-document.querySelectorAll("[data-fav-tab]").forEach(b => b.onclick = () => {
-  document.querySelectorAll("[data-fav-tab]").forEach(x => x.classList.remove("active"));
-  b.classList.add("active");
-  favTab = b.dataset.favTab;
-  renderFavorites();
+
+document.querySelectorAll("[data-fav-tab]").forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll("[data-fav-tab]").forEach(x => x.classList.remove("active"));
+    b.classList.add("active");
+    favTab = b.dataset.favTab;
+    renderFavorites();
+  };
 });
 
 /* Middleman */
-document.querySelectorAll("[data-mm-tab]").forEach(b => b.onclick = () => {
-  document.querySelectorAll("[data-mm-tab]").forEach(x => x.classList.remove("active"));
-  b.classList.add("active");
-  mmTab = b.dataset.mmTab;
-  ["list","apply","rules","status"].forEach(t => {
-    const el = $("mm-" + t);
-    if (el) el.classList.toggle("hidden", t !== mmTab);
-  });
-  if (mmTab === "list") loadMMDirectory();
-  if (mmTab === "status") loadMMStatus();
+document.querySelectorAll("[data-mm-tab]").forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll("[data-mm-tab]").forEach(x => x.classList.remove("active"));
+    b.classList.add("active");
+    mmTab = b.dataset.mmTab;
+
+    ["list","apply","rules","status"].forEach(t => {
+      const el = $("mm-" + t);
+      if (el) el.classList.toggle("hidden", t !== mmTab);
+    });
+
+    if (mmTab === "list") loadMMDirectory();
+    if (mmTab === "status") loadMMStatus();
+  };
 });
 
 async function loadMMDirectory() {
   const box = $("mmDirectory");
+
   try {
-    const { data, error } = await db.from("middleman_applications").select("*, profiles(username)").eq("status", "approved");
+    const { data, error } = await db
+      .from("middleman_applications")
+      .select("*, profiles(username)")
+      .eq("status", "approved");
+
     if (error) throw error;
+
     if (!data?.length) {
-      box.innerHTML = `<div class="empty"><h3>No approved middlemen yet</h3><p>Applications must be reviewed by administrators.</p></div>`;
+      box.innerHTML = `<div class="empty">
+        <h3>No approved middlemen yet</h3>
+        <p>Applications must be reviewed by administrators.</p>
+      </div>`;
       return;
     }
+
     box.innerHTML = data.map(m => `
       <div class="card" style="margin-bottom:10px">
         <strong>${esc(m.display_name || m.profiles?.username || "Middleman")}</strong>
@@ -1176,50 +1408,109 @@ async function loadMMDirectory() {
         <p class="dim" style="margin-top:4px">${esc((m.experience || "").slice(0, 120))}</p>
       </div>`).join("");
   } catch (e) {
-    box.innerHTML = `<div class="empty"><h3>Middleman directory</h3><p>Run the database migration for middleman_applications to enable this section. ${esc(e.message || "")}</p></div>`;
+    console.error("Middleman directory:", e);
+    box.innerHTML = `<div class="empty">
+      <h3>Directory unavailable</h3>
+      <p>${esc(safeError(e))}</p>
+    </div>`;
   }
 }
 
 async function loadMMStatus() {
   const box = $("mmStatusBox");
+
   if (!user) {
-    box.innerHTML = `<div class="empty"><h3>Sign in required</h3><p>Log in to see your application status.</p></div>`;
+    box.innerHTML = `<div class="empty">
+      <h3>Sign in required</h3><p>Log in to see your application status.</p>
+    </div>`;
     return;
   }
+
   try {
-    const { data, error } = await db.from("middleman_applications").select("*").eq("user_id", user.id).order("created_at", { ascending: false }).limit(1).maybeSingle();
+    const { data, error } = await db
+      .from("middleman_applications")
+      .select("*")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
     if (error) throw error;
+
     if (!data) {
-      box.innerHTML = `<div class="empty"><h3>No application</h3><p>You have not submitted a middleman application yet.</p></div>`;
+      box.innerHTML = `<div class="empty">
+        <h3>No application</h3><p>You have not submitted a middleman application yet.</p>
+      </div>`;
       return;
     }
+
     box.innerHTML = `<div class="card">
-      <p><strong>Status:</strong> <span class="badge ${data.status==='approved'?'high':data.status==='rejected'?'low':'warn'}">${esc(data.status)}</span></p>
+      <p><strong>Status:</strong>
+        <span class="badge ${data.status==='approved'?'high':data.status==='rejected'?'low':'warn'}">${esc(data.status)}</span>
+      </p>
       <p class="muted" style="margin-top:8px">Submitted: ${data.created_at ? new Date(data.created_at).toLocaleString() : "—"}</p>
       <p class="dim">Name: ${esc(data.display_name)} · Roblox: ${esc(data.roblox_username)}</p>
     </div>`;
-      } catch (e) {
-    box.innerHTML = `<div class="empty"><h3>Status unavailable</h3><p>${esc(e.message)}</p></div>`;
+  } catch (e) {
+    box.innerHTML = `<div class="empty">
+      <h3>Status unavailable</h3><p>${esc(safeError(e))}</p>
+    </div>`;
   }
 }
 
 $("submitMM").onclick = async () => {
-  if (!user) { toast("Sign in to apply"); go("login"); return; }
+  if (!user) {
+    toast("Sign in to apply");
+    go("login");
+    return;
+  }
+
   const display_name = $("mmName").value.trim();
   const roblox_username = $("mmRoblox").value.trim();
   const experience = $("mmExp").value.trim();
   const reason = $("mmReason").value.trim();
-  if (!display_name || !roblox_username || !reason) return toast("Please fill required fields");
+
+  if (!display_name || !roblox_username || !reason) {
+    return toast("Please fill required fields");
+  }
+
+  const button = $("submitMM");
+  button.disabled = true;
+  button.textContent = "Submitting…";
+
   try {
     const { error } = await db.from("middleman_applications").insert({
-      user_id: user.id, display_name, roblox_username, experience, reason, status: "pending"
+      user_id: user.id,
+      display_name,
+      roblox_username,
+      experience,
+      reason,
+      status: "pending"
     });
+
     if (error) throw error;
+
     toast("Application submitted");
-    $("mmName").value = $("mmRoblox").value = $("mmExp").value = $("mmReason").value = "";
-    loadMMStatus();
+    $("mmName").value = "";
+    $("mmRoblox").value = "";
+    $("mmExp").value = "";
+    $("mmReason").value = "";
+    mmTab = "status";
+
+    document.querySelectorAll("[data-mm-tab]").forEach(x =>
+      x.classList.toggle("active", x.dataset.mmTab === "status")
+    );
+
+    ["list","apply","rules","status"].forEach(t =>
+      $("mm-" + t).classList.toggle("hidden", t !== "status")
+    );
+
+    await loadMMStatus();
   } catch (e) {
-    toast(e.message || "Could not submit — ensure the middleman_applications table exists");
+    toast(safeError(e));
+  } finally {
+    button.disabled = false;
+    button.textContent = "Submit Application";
   }
 };
 
@@ -1227,24 +1518,43 @@ function renderMiddleman() {
   loadMMDirectory();
 }
 
-/* Notifications (best-effort) */
+/* Notifications */
 async function loadNotifications() {
   const box = $("notifList");
+
   if (!user) {
-    box.innerHTML = `<div class="empty"><h3>Sign in required</h3><p>Notifications are tied to your account.</p></div>`;
+    box.innerHTML = `<div class="empty">
+      <h3>Sign in required</h3><p>Notifications are tied to your account.</p>
+    </div>`;
     return;
   }
+
   try {
-    const { data, error } = await db.from("notifications").select("*").eq("user_id", user.id).order("created_at", { ascending: false }).limit(50);
+    const { data, error } = await db
+      .from("notifications")
+      .select("*")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(50);
+
     if (error) throw error;
+
     if (!data?.length) {
-      box.innerHTML = `<div class="empty"><h3>No notifications</h3><p>You are all caught up.</p></div>`;
+      box.innerHTML = `<div class="empty">
+        <h3>No notifications</h3><p>You are all caught up.</p>
+      </div>`;
       $("notifBadge").classList.add("hidden");
       return;
     }
+
     const unread = data.filter(n => !n.read).length;
-    if (unread) { $("notifBadge").textContent = unread; $("notifBadge").classList.remove("hidden"); }
-    else $("notifBadge").classList.add("hidden");
+    if (unread) {
+      $("notifBadge").textContent = unread;
+      $("notifBadge").classList.remove("hidden");
+    } else {
+      $("notifBadge").classList.add("hidden");
+    }
+
     box.innerHTML = data.map(n => `
       <div class="card" style="margin-bottom:8px;opacity:${n.read?0.7:1}">
         <strong>${esc(n.title || "Notification")}</strong>
@@ -1252,33 +1562,56 @@ async function loadNotifications() {
         <p class="dim">${n.created_at ? new Date(n.created_at).toLocaleString() : ""}</p>
       </div>`).join("");
   } catch (e) {
-    box.innerHTML = `<div class="empty"><h3>Notifications</h3><p>Create the notifications table (see migration SQL) to enable this feature.</p></div>`;
+    console.error("Notifications:", e);
+    box.innerHTML = `<div class="empty">
+      <h3>Notifications unavailable</h3>
+      <p>${esc(safeError(e))}</p>
+    </div>`;
   }
 }
+
 $("markAllRead").onclick = async () => {
   if (!user) return;
-  try {
-    await db.from("notifications").update({ read: true }).eq("user_id", user.id).eq("read", false);
-    loadNotifications();
-    toast("Marked as read");
-  } catch (e) { toast(e.message); }
+
+  const { error } = await db
+    .from("notifications")
+    .update({ read: true })
+    .eq("user_id", user.id)
+    .eq("read", false);
+
+  if (error) return toast(error.message);
+
+  await loadNotifications();
+  toast("Marked as read");
 };
 
 /* Profile & Settings */
 async function loadProfileView() {
-  if (!user) { go("login"); return; }
+  if (!user) {
+    go("login");
+    return;
+  }
+
   const p = await ensureProfile();
   $("profileName").textContent = p?.username || "Trader";
   $("profileRoblox").textContent = p?.roblox_username ? "Roblox: " + p.roblox_username : "";
-  $("profileJoined").textContent = user.created_at ? "Joined " + new Date(user.created_at).toLocaleDateString() : "";
+  $("profileJoined").textContent = user.created_at
+    ? "Joined " + new Date(user.created_at).toLocaleDateString()
+    : "";
   $("profileAvatar").textContent = (p?.username || "?").charAt(0).toUpperCase();
+
   const mine = listings.filter(l => l.user_id === user.id);
-  $("profileListings").innerHTML = mine.length ? mine.map(l => postCard(l, true)).join("") :
-    `<div class="empty"><h3>No listings yet</h3><p>Your trading posts will show here.</p></div>`;
+  $("profileListings").innerHTML = mine.length
+    ? mine.map(l => postCard(l, true)).join("")
+    : `<div class="empty"><h3>No listings yet</h3><p>Your trading posts will show here.</p></div>`;
 }
 
 function loadSettings() {
-  if (!user) { go("login"); return; }
+  if (!user) {
+    go("login");
+    return;
+  }
+
   ensureProfile().then(p => {
     $("setDisplayName").value = p?.username || "";
     $("setRoblox").value = p?.roblox_username || "";
@@ -1286,52 +1619,72 @@ function loadSettings() {
     $("setEmail").value = user.email || "";
   });
 }
+
 $("saveProfileBtn").onclick = async () => {
   if (!user) return;
+
   try {
-    await ensureProfile({
+    const { error } = await db.from("profiles").upsert({
+      id: user.id,
       username: $("setDisplayName").value.trim() || "Trader",
       roblox_username: $("setRoblox").value.trim() || null,
       bio: $("setBio").value.trim() || null
-    });
+    }, { onConflict: "id" });
+
+    if (error) throw error;
     toast("Profile saved");
-  } catch (e) { toast(e.message); }
+    await loadProfileView();
+  } catch (e) {
+    toast(safeError(e));
+  }
 };
+
 $("changePassBtn").onclick = async () => {
   if (!user?.email) return;
+
   const { error } = await db.auth.resetPasswordForEmail(user.email, {
     redirectTo: window.location.origin + window.location.pathname
   });
+
   if (error) toast(error.message);
   else toast("Password reset email sent");
 };
+
 $("logoutSettings").onclick = () => $("logoutBtn").click();
+
 $("forgotBtn").onclick = async () => {
   const email = $("emailIn").value.trim();
   if (!email) return toast("Enter your email first");
+
   const { error } = await db.auth.resetPasswordForEmail(email, {
     redirectTo: window.location.origin + window.location.pathname
   });
+
   if (error) toast(error.message);
   else toast("Check your email for the reset link");
 };
 
-/* Auth */
+/* Authentication */
 $("signInForm").onsubmit = async e => {
   e.preventDefault();
+
   const { data, error } = await db.auth.signInWithPassword({
-    email: $("emailIn").value, password: $("passIn").value
+    email: $("emailIn").value.trim(),
+    password: $("passIn").value
   });
+
   if (error) {
     $("authMsg").textContent = error.message;
     $("authMsg").classList.remove("hidden");
     return;
   }
+
   user = data.user;
   await checkAdmin();
   await ensureProfile();
   await loadFavs();
   await loadListings();
+
   $("authMsg").classList.add("hidden");
   toast("Signed in");
   go("profile");
@@ -1339,24 +1692,28 @@ $("signInForm").onsubmit = async e => {
 
 $("signUpForm").onsubmit = async e => {
   e.preventDefault();
+
   const name = $("newName").value.trim();
   const { data, error } = await db.auth.signUp({
-    email: $("newEmail").value,
+    email: $("newEmail").value.trim(),
     password: $("newPass").value,
     options: {
       data: { username: name },
       emailRedirectTo: window.location.origin + window.location.pathname
     }
   });
+
   if (error) {
     $("authMsg").textContent = error.message;
     $("authMsg").classList.remove("hidden");
     return;
   }
+
   if (data.session) {
     user = data.user;
     await checkAdmin();
     await ensureProfile({ username: name });
+    await loadFavs();
     toast("Account created");
     go("profile");
   } else {
@@ -1364,28 +1721,50 @@ $("signUpForm").onsubmit = async e => {
     $("authMsg").classList.remove("hidden");
   }
 };
-
-/* Admin */
+  /* Admin Dashboard */
 function renderAdmin() {
-  if (!admin) {
-    $("page-admin").innerHTML = `<div class="empty"><h3>Access denied</h3><p>Only verified administrators can open this dashboard.</p></div>`;
+  if (!user || !admin) {
+    toast("Administrator access required");
+    go("home");
     return;
   }
+
   $("aGames").textContent = games.length;
   $("aItems").textContent = items.length;
+
   renderAdminGames();
   renderAdminItems();
   loadAdminExtras();
-}
 
-document.querySelectorAll("[data-admin-tab]").forEach(b => b.onclick = () => {
-  document.querySelectorAll("[data-admin-tab]").forEach(x => x.classList.remove("active"));
-  b.classList.add("active");
-  adminTab = b.dataset.adminTab;
+  document.querySelectorAll("[data-admin-tab]").forEach(b => {
+    b.classList.toggle("active", b.dataset.adminTab === adminTab);
+  });
+
   ["games","items","listings","middlemen","announcements"].forEach(t => {
     const el = $("admin-" + t);
     if (el) el.classList.toggle("hidden", t !== adminTab);
   });
+}
+
+/* Admin tab switching */
+document.querySelectorAll("[data-admin-tab]").forEach(b => {
+  b.onclick = () => {
+    if (!admin || !user) return toast("Administrator access required");
+
+    document.querySelectorAll("[data-admin-tab]").forEach(x => x.classList.remove("active"));
+    b.classList.add("active");
+
+    adminTab = b.dataset.adminTab;
+
+    ["games","items","listings","middlemen","announcements"].forEach(t => {
+      const el = $("admin-" + t);
+      if (el) el.classList.toggle("hidden", t !== adminTab);
+    });
+
+    if (adminTab === "listings") loadAdminExtras();
+    if (adminTab === "middlemen") loadAdminExtras();
+    if (adminTab === "announcements") loadAdminExtras();
+  };
 });
 
 function renderAdminGames() {
@@ -1399,39 +1778,72 @@ function renderAdminGames() {
       </div>
     </div>`).join("") || `<div class="empty">No games</div>`;
 }
-window.editGame = (g) => {
+
+window.editGame = g => {
+  if (!admin) return toast("Administrator access required");
+
   $("gId").value = g.id;
   $("gName").value = g.name || "";
   $("gDesc").value = g.description || "";
   $("gImage").value = g.image_url || "";
   $("gTitle").textContent = "Edit Game";
+
+  adminTab = "games";
   go("admin");
 };
+
 $("clearGame").onclick = () => {
-  $("gId").value = ""; $("gName").value = $("gDesc").value = $("gImage").value = "";
+  $("gId").value = "";
+  $("gName").value = "";
+  $("gDesc").value = "";
+  $("gImage").value = "";
   $("gTitle").textContent = "Add Game";
 };
+
 $("saveGame").onclick = async () => {
+  if (!admin || !user) return toast("Administrator access required");
+
   const id = $("gId").value;
   const row = {
     name: $("gName").value.trim(),
     description: $("gDesc").value.trim() || null,
     image_url: $("gImage").value.trim() || null
   };
+
   if (!row.name) return toast("Name required");
-  let error;
-  if (id) ({ error } = await db.from("games").update(row).eq("id", id));
-  else ({ error } = await db.from("games").insert(row));
-  if (error) return toast(error.message);
-  toast("Game saved");
-  $("clearGame").click();
-  await catalog();
-  renderAdminGames();
+
+  const button = $("saveGame");
+  button.disabled = true;
+
+  try {
+    let result;
+
+    if (id) {
+      result = await db.from("games").update(row).eq("id", id);
+    } else {
+      result = await db.from("games").insert(row);
+    }
+
+    if (result.error) throw result.error;
+
+    toast("Game saved");
+    $("clearGame").click();
+    await catalog();
+    renderAdminGames();
+  } catch (e) {
+    toast(safeError(e));
+  } finally {
+    button.disabled = false;
+  }
 };
-window.deleteGame = async (id) => {
+
+window.deleteGame = async id => {
+  if (!admin) return toast("Administrator access required");
   if (!confirm("Delete this game?")) return;
+
   const { error } = await db.from("games").delete().eq("id", id);
   if (error) return toast(error.message);
+
   toast("Deleted");
   await catalog();
   renderAdminGames();
@@ -1439,19 +1851,30 @@ window.deleteGame = async (id) => {
 
 function renderAdminItems() {
   fillGameSelects();
+
   $("adminItemList").innerHTML = items.map(it => {
-    const gname = it.games?.name || games.find(g => g.id === it.game_id)?.name || "—";
+    const gname = it.games?.name ||
+      games.find(g => String(g.id) === String(it.game_id))?.name || "—";
+
     return `<tr>
-      <td>${esc(it.name)}</td><td>${esc(gname)}</td><td>${it.value ?? "—"}</td><td>${esc(it.demand||"")}</td>
+      <td>${esc(it.name)}</td>
+      <td>${esc(gname)}</td>
+      <td>${it.value ?? "—"}</td>
+      <td>${esc(it.demand||"")}</td>
       <td>
         <button class="btn sm alt" onclick="editItem(${it.id})">Edit</button>
         <button class="btn sm danger" onclick="deleteItem(${it.id})">Del</button>
-      </td></tr>`;
-  }).join("");
+      </td>
+    </tr>`;
+  }).join("") || `<tr><td colspan="5">No items</td></tr>`;
 }
-window.editItem = (id) => {
+
+window.editItem = id => {
+  if (!admin) return toast("Administrator access required");
+
   const it = items.find(x => Number(x.id) === Number(id));
   if (!it) return;
+
   $("iId").value = it.id;
   $("iGame").value = it.game_id;
   $("iName").value = it.name;
@@ -1461,15 +1884,31 @@ window.editItem = (id) => {
   $("iDesc").value = it.description || "";
   $("iImage").value = it.image_url || "";
   $("iTitle").textContent = "Edit Item";
+
+  adminTab = "items";
   go("admin");
-  document.querySelectorAll("[data-admin-tab]").forEach(x => x.classList.toggle("active", x.dataset.adminTab === "items"));
-  ["games","items","listings","middlemen","announcements"].forEach(t => $("admin-"+t)?.classList.toggle("hidden", t !== "items"));
+
+  document.querySelectorAll("[data-admin-tab]").forEach(x =>
+    x.classList.toggle("active", x.dataset.adminTab === "items")
+  );
+
+  ["games","items","listings","middlemen","announcements"].forEach(t =>
+    $("admin-" + t).classList.toggle("hidden", t !== "items")
+  );
 };
+
 $("clearItem").onclick = () => {
-  $("iId").value = ""; $("iName").value = $("iValue").value = $("iDesc").value = $("iImage").value = "";
+  $("iId").value = "";
+  $("iName").value = "";
+  $("iValue").value = "";
+  $("iDesc").value = "";
+  $("iImage").value = "";
   $("iTitle").textContent = "Add Item";
 };
+
 $("saveItem").onclick = async () => {
+  if (!admin || !user) return toast("Administrator access required");
+
   const id = $("iId").value;
   const row = {
     game_id: $("iGame").value || null,
@@ -1480,33 +1919,65 @@ $("saveItem").onclick = async () => {
     description: $("iDesc").value.trim() || null,
     image_url: $("iImage").value.trim() || null
   };
+
   if (!row.name || !row.game_id) return toast("Name and game required");
-  let error;
-  if (id) ({ error } = await db.from("items").update(row).eq("id", id));
-  else ({ error } = await db.from("items").insert(row));
-  if (error) return toast(error.message);
-  toast("Item saved");
-  $("clearItem").click();
-  await catalog();
-  renderAdminItems();
+
+  const button = $("saveItem");
+  button.disabled = true;
+
+  try {
+    let result;
+
+    if (id) {
+      result = await db.from("items").update(row).eq("id", id);
+    } else {
+      result = await db.from("items").insert(row);
+    }
+
+    if (result.error) throw result.error;
+
+    toast("Item saved");
+    $("clearItem").click();
+    await catalog();
+    renderAdminItems();
+  } catch (e) {
+    toast(safeError(e));
+  } finally {
+    button.disabled = false;
+  }
 };
-window.deleteItem = async (id) => {
+
+window.deleteItem = async id => {
+  if (!admin) return toast("Administrator access required");
   if (!confirm("Delete this item?")) return;
+
   const { error } = await db.from("items").delete().eq("id", id);
   if (error) return toast(error.message);
+
   toast("Deleted");
   await catalog();
   renderAdminItems();
 };
-  async function loadAdminExtras() {
-  // Listings moderation
-  $("adminListingsBox").innerHTML = listings.slice(0, 30).map(l => postCard(l, true)).join("") ||
+
+/* Admin extras */
+async function loadAdminExtras() {
+  if (!admin || !user) return;
+
+  $("adminListingsBox").innerHTML = listings.slice(0, 30)
+    .map(l => postCard(l, true)).join("") ||
     `<div class="empty">No listings</div>`;
 
-  // Middleman applications
   try {
-    const { data } = await db.from("middleman_applications").select("*, profiles(username)").order("created_at", { ascending: false });
-    $("aPending").textContent = (data || []).filter(m => m.status === "pending").length;
+    const { data, error } = await db
+      .from("middleman_applications")
+      .select("*, profiles(username)")
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    $("aPending").textContent =
+      (data || []).filter(m => m.status === "pending").length;
+
     $("adminMMBox").innerHTML = (data || []).map(m => `
       <div class="card" style="margin-bottom:10px">
         <strong>${esc(m.display_name)}</strong> · ${esc(m.roblox_username)}
@@ -1516,78 +1987,135 @@ window.deleteItem = async (id) => {
           <button class="btn sm" onclick="setMMStatus(${m.id},'approved')">Approve</button>
           <button class="btn sm danger" onclick="setMMStatus(${m.id},'rejected')">Reject</button>` : ""}
       </div>`).join("") || `<div class="empty">No applications</div>`;
-  } catch {
-    $("adminMMBox").innerHTML = `<div class="empty"><p>middleman_applications table not found. Run the migration SQL.</p></div>`;
+  } catch (e) {
+    console.error("Admin middlemen:", e);
+    $("adminMMBox").innerHTML = `<div class="empty">Middleman applications unavailable.</div>`;
     $("aPending").textContent = "—";
   }
 
-  // Announcements
   try {
-    const { data } = await db.from("announcements").select("*").order("created_at", { ascending: false });
+    const { data, error } = await db
+      .from("announcements")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
     $("adminAnnList").innerHTML = (data || []).map(a => `
       <div class="card" style="margin-bottom:8px">
         <strong>${esc(a.title)}</strong>
         <p class="muted">${esc(a.body || "")}</p>
         <button class="btn sm danger" onclick="deleteAnn(${a.id})">Delete</button>
       </div>`).join("") || `<div class="empty">No announcements</div>`;
-    // also show on home
-    if (data?.length) {
-      $("homeAnnouncements").innerHTML = data.slice(0, 5).map(a => `
-        <div class="card" style="margin-bottom:8px"><strong>${esc(a.title)}</strong><p class="muted">${esc(a.body||"")}</p></div>`).join("");
-    }
-  } catch {
-    $("adminAnnList").innerHTML = `<div class="empty"><p>announcements table not found.</p></div>`;
+
+    $("homeAnnouncements").innerHTML = data?.length
+      ? data.slice(0, 5).map(a => `
+          <div class="card" style="margin-bottom:8px">
+            <strong>${esc(a.title)}</strong>
+            <p class="muted">${esc(a.body || "")}</p>
+          </div>`).join("")
+      : `<div class="empty"><h3>No announcements yet</h3></div>`;
+  } catch (e) {
+    console.error("Announcements:", e);
+    $("adminAnnList").innerHTML = `<div class="empty">Announcements unavailable.</div>`;
   }
 }
 
 window.setMMStatus = async (id, status) => {
-  const { error } = await db.from("middleman_applications").update({ status }).eq("id", id);
+  if (!admin) return toast("Administrator access required");
+
+  const { error } = await db
+    .from("middleman_applications")
+    .update({ status })
+    .eq("id", id);
+
   if (error) return toast(error.message);
+
   toast("Updated");
-  loadAdminExtras();
+  await loadAdminExtras();
 };
+
 $("saveAnn").onclick = async () => {
+  if (!admin || !user) return toast("Administrator access required");
+
   const title = $("annTitle").value.trim();
   const body = $("annBody").value.trim();
+
   if (!title) return toast("Title required");
-  const { error } = await db.from("announcements").insert({ title, body, author_id: user?.id });
-  if (error) return toast(error.message || "Create announcements table first");
+
+  const { error } = await db.from("announcements").insert({
+    title,
+    body,
+    author_id: user.id
+  });
+
+  if (error) return toast(error.message);
+
   toast("Published");
-  $("annTitle").value = $("annBody").value = "";
-  loadAdminExtras();
+  $("annTitle").value = "";
+  $("annBody").value = "";
+  await loadAdminExtras();
 };
-window.deleteAnn = async (id) => {
+
+window.deleteAnn = async id => {
+  if (!admin) return toast("Administrator access required");
   if (!confirm("Delete announcement?")) return;
-  await db.from("announcements").delete().eq("id", id);
-  loadAdminExtras();
+
+  const { error } = await db.from("announcements").delete().eq("id", id);
+  if (error) return toast(error.message);
+
+  await loadAdminExtras();
 };
 
-/* Auth state */
-db.auth.onAuthStateChange(async (ev, session) => {
+/* Auth state: defer database work until after the auth callback completes. */
+db.auth.onAuthStateChange((event, session) => {
   user = session?.user || null;
-  if (ev === "SIGNED_OUT") { admin = false; favs = []; }
-  await checkAdmin();
-  if (user) { await ensureProfile(); await loadFavs(); }
-  setAuthUI();
-});
 
-async function start() {
-  try {
-    const { data: { session } } = await db.auth.getSession();
-    user = session?.user || null;
+  if (event === "SIGNED_OUT" || !user) {
+    admin = false;
+    favs = [];
+  }
+
+  setAuthUI();
+
+  Promise.resolve().then(async () => {
     await checkAdmin();
-    await catalog();
+
     if (user) {
       await ensureProfile();
       await loadFavs();
     }
+
+    if (admin && $("page-admin").classList.contains("active")) {
+      renderAdmin();
+    }
+  });
+});
+
+/* Startup */
+async function start() {
+  try {
+    const { data, error } = await db.auth.getSession();
+    if (error) throw error;
+
+    user = data.session?.user || null;
+
+    await checkAdmin();
+    await catalog();
+
+    if (user) {
+      await ensureProfile();
+      await loadFavs();
+    }
+
     await loadListings();
     setAuthUI();
   } catch (e) {
-    console.error(e);
-    toast("Startup error: " + (e.message || e));
+    console.error("Startup:", e);
+    toast("Startup error: " + safeError(e));
   }
 }
+
 start();
 </script>
 </body>
