@@ -309,49 +309,75 @@ function renderFavorites(){
 
 function catalogSelectionHtml(id,selected=[]){
   const chosen=selected.map(x=>String(x.id));
-  return `<div class="field"><label>${esc(id)}</label>
-    <input class="catalog-search" data-search="${id}" placeholder="Search catalogue items...">
-    <div class="check-list" id="${id}Options">
-      ${state.items.map(i=>`
-        <label class="check-option">
-          <input type="checkbox" data-pick="${id}" value="${i.id}" ${chosen.includes(String(i.id))?"checked":""}>
-          <span>${esc(i.name)} <span class="muted">(${money(i.value)})</span></span>
-        </label>`).join("")}
+  const games=state.games.map(g=>
+    `<option value="${g.id}">${esc(g.name)}</option>`
+  ).join("");
+
+  return `
+  <div class="field catalog-picker">
+    <label>${id==="offered"?"Items You're Offering":"Items You Want"}</label>
+
+    <input class="catalog-search"
+      placeholder="Search items..."
+      data-search="${id}">
+
+    <select class="catalog-game-filter">
+      <option value="">All games</option>
+      ${games}
+    </select>
+
+    <div class="catalog-item-list" id="${id}Options">
+      ${state.items.map(i=>{
+        const game=state.games.find(g=>String(g.id)===String(i.game_id));
+        return `
+        <label class="catalog-pick-card">
+          <input type="checkbox"
+            data-pick="${id}"
+            value="${i.id}"
+            ${chosen.includes(String(i.id))?"checked":""}>
+
+          <span class="catalog-pick-image">
+            <span class="catalog-image-placeholder">No image</span>
+            ${i.image_url?`<img src="${esc(i.image_url)}"
+              alt="${esc(i.name)}"
+              loading="lazy"
+              onerror="this.style.display='none'">`:""}
+          </span>
+
+          <span class="catalog-pick-info">
+            <strong>${esc(i.name)}</strong>
+            <small>${esc(game?.name||"Unknown game")}</small>
+            <small>${money(i.value)} value</small>
+          </span>
+        </label>`;
+      }).join("")}
     </div>
   </div>`;
 }
+
 function selectedCatalog(id){
-  return [...document.querySelectorAll(`[data-pick="${id}"]:checked`)].map(c=>{
-    const i=itemById(c.value);
-    return i?{id:i.id,name:i.name,game_id:i.game_id,value:Number(i.value||0)}:null;
-  }).filter(Boolean);
-}
-function openPostForm(post=null,cross=false){
-  const editing=!!post;
-  const offered=itemList(post||{},"offering_items");
-  const wanted=itemList(post||{},"wanted_catalog_items");
-  const gameOpts=state.games.map(g=>`<option value="${g.id}" ${String(post?.game_id)===String(g.id)?"selected":""}>${esc(g.name)}</option>`).join("");
-  openModal(editing?"Edit trading post":cross?"New cross-trading post":"New trading post",`
-    <form id="postForm">
-      <div class="field"><label>Game</label>
-        <select id="postGame"><option value="">Select a game</option>${gameOpts}</select>
-      </div>
-      ${cross?`<div class="field"><label>Other game / platform</label><input id="postExternal" value="${esc(post?.external_game||"")}" placeholder="Name the other game"></div>`:""}
-      <div class="field"><label>Description</label><textarea id="postDescription" maxlength="1000" placeholder="Add details about your trade">${esc(post?.description||"")}</textarea></div>
-      ${catalogSelectionHtml("offered",offered)}
-      ${catalogSelectionHtml("wanted",wanted)}
-      <div class="field"><label>Contact (optional)</label><input id="postContact" maxlength="120" value="${esc(post?.contact||"")}" placeholder="Your preferred contact method"></div>
-      <div class="notice small">Only select items that are part of your offer or request. Cross-trading posts are kept separate from regular trading posts.</div>
-      <button class="btn primary" style="width:100%" type="submit">${editing?"Save changes":"Publish post"}</button>
-      <div id="postMessage" style="margin-top:10px"></div>
-    </form>`);
-  document.querySelectorAll(".catalog-search").forEach(input=>{
-    input.addEventListener("input",()=>{
-      const q=input.value.toLowerCase();
-      document.querySelectorAll(`[data-pick="${input.dataset.search}"]`).forEach(c=>{
-        c.closest("label").style.display=c.parentElement.textContent.toLowerCase().includes(q)?"flex":"none";
+  return [...document.querySelectorAll(".catalog-picker").forEach(picker=>{
+    const search=picker.querySelector(".catalog-search");
+    const game=picker.querySelector(".catalog-game-filter");
+
+    const filter=()=>{
+      const q=search.value.toLowerCase().trim();
+      const gameId=game.value;
+
+      picker.querySelectorAll(".catalog-pick-card").forEach(card=>{
+        const checkbox=card.querySelector("input");
+        const item=itemById(checkbox.value);
+
+        const name=card.textContent.toLowerCase();
+        const matchesName=!q||name.includes(q);
+        const matchesGame=!gameId||String(item?.game_id)===gameId;
+
+        card.hidden=!(matchesName&&matchesGame);
       });
-    });
+    };
+
+    search.addEventListener("input",filter);
+    game.addEventListener("change",filter);
   });
   $("postForm").onsubmit=async e=>{
     e.preventDefault();
