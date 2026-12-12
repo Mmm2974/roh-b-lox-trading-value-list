@@ -774,7 +774,14 @@ async function signup(){
   if(password.length<6)return authMessage("Your password must be at least 6 characters.");
   const button=$("signupBtn");button.disabled=true;button.textContent="Creating account...";
   try{
-    const {data,error}=await db.auth.signUp({email,password,options:{data:{username}}});
+    const {data,error}=await db.auth.signUp({
+  email,
+  password,
+  options:{
+    data:{username},
+    emailRedirectTo:window.location.origin+window.location.pathname
+  }
+});
     if(error){authMessage(error.message||"Account creation failed.");return;}
     if(data.session){
       authMessage("Your account was created. Signing you in...","success");
