@@ -6,6 +6,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#111827">
 <title>ROHBLOX — Trading & Value List</title>
+  <script>
+window.addEventListener("error", function(e) {
+  const box = document.createElement("div");
+  box.style.cssText = "background:#7f1d1d;color:white;padding:14px;margin:10px;border-radius:8px;white-space:pre-wrap;z-index:99999;position:relative";
+  box.textContent = "WEBSITE ERROR\n" +
+    (e.message || e.target?.src || "Unknown loading error") +
+    (e.filename ? "\nFile: " + e.filename : "") +
+    (e.lineno ? "\nLine: " + e.lineno : "");
+  document.body.prepend(box);
+}, true);
+
+window.addEventListener("unhandledrejection", function(e) {
+  const box = document.createElement("div");
+  box.style.cssText = "background:#7f1d1d;color:white;padding:14px;margin:10px;border-radius:8px;white-space:pre-wrap;z-index:99999;position:relative";
+  box.textContent = "WEBSITE PROMISE ERROR\n" + (e.reason?.message || String(e.reason));
+  document.body.prepend(box);
+});
+  </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="stylesheet" href="styles.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
