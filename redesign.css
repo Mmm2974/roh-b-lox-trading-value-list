@@ -630,3 +630,114 @@ textarea {
     height: 95px;
   }
 }
+
+
+/* ROHBLOX TYPOGRAPHY SYSTEM */
+body {
+  font-family: "DM Sans", sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  letter-spacing: 0;
+}
+
+h1, h2, h3, .brand, .item-name {
+  font-family: "Manrope", sans-serif;
+}
+
+h1 {
+  font-size: clamp(26px, 3vw, 32px);
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+h2 { font-size: 20px; font-weight: 750; }
+h3 { font-size: 17px; font-weight: 700; }
+
+p { line-height: 1.65; }
+
+.small, .muted.small {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.nav-btn {
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.field label {
+  font-size: 14px;
+  font-weight: 650;
+}
+
+input, textarea, select {
+  font-size: 15px;
+  min-height: 44px;
+}
+
+textarea { line-height: 1.6; }
+
+.btn {
+  font-size: 14px;
+  min-height: 42px;
+}
+
+.btn.small-btn {
+  font-size: 13px;
+}
+
+.item-name {
+  font-size: 16px;
+  font-weight: 750;
+  line-height: 1.4;
+}
+
+.item-value {
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.item-card {
+  padding: 15px;
+}
+
+.pill {
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.post {
+  line-height: 1.6;
+}
+
+.trade-item-name {
+  font-size: 14px;
+}
+
+.trade-item-value {
+  font-size: 13px;
+}
+
+.check-option {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+td { font-size: 14px; }
+th { font-size: 12px; }
+
+@media(max-width:650px) {
+  body { font-size: 14px; }
+
+  h1 { font-size: 25px; }
+  h2 { font-size: 19px; }
+
+  .main { padding: 17px 13px; }
+
+  .item-name { font-size: 14px; }
+  .item-value { font-size: 16px; }
+  .item-card { padding: 11px; }
+
+  .nav-btn { font-size: 13px; }
+  input, textarea, select { font-size: 14px; }
+}
