@@ -356,6 +356,7 @@ function catalogSelectionHtml(id,selected=[]){
 }
 
 
+
 function selectedCatalog(id){
   return [...document.querySelectorAll(`[data-pick="${id}"]:checked`)].map(c=>{
     const i=itemById(c.value);
@@ -368,41 +369,109 @@ function selectedCatalog(id){
   }).filter(Boolean);
 }
 
-document.querySelectorAll(".catalog-picker").forEach(picker=>{
-  const search=picker.querySelector(".catalog-search");
-  const game=picker.querySelector(".catalog-game-filter");
+function openPostForm(post=null,cross=false){
+  const editing=!!post;
+  const offered=itemList(post||{},"offering_items");
+  const wanted=itemList(post||{},"wanted_catalog_items");
 
-  const filter=()=>{
-    const q=search.value.toLowerCase().trim();
-    const gameId=game.value;
+  const gameOpts=state.games.map(g=>
+    `<option value="${g.id}" ${String(post?.game_id)===String(g.id)?"selected":""}>${esc(g.name)}</option>`
+  ).join("");
 
-    picker.querySelectorAll(".catalog-pick-card").forEach(card=>{
-      const checkbox=card.querySelector("input");
-      const item=itemById(checkbox.value);
-      const name=card.textContent.toLowerCase();
+  openModal(
+    editing?"Edit trading post":cross?"New cross-trading post":"New trading post",
+    `
+    <form id="postForm">
+      <div class="field">
+        <label>Game</label>
+        <select id="postGame">
+          <option value="">Select a game</option>
+          ${gameOpts}
+        </select>
+      </div>
 
-      const matchesName=!q||name.includes(q);
-      const matchesGame=!gameId||String(item?.game_id)===gameId;
+      ${cross?`
+        <div class="field">
+          <label>Other game / platform</label>
+          <input id="postExternal"
+            value="${esc(post?.external_game||"")}"
+            placeholder="Name the other game">
+        </div>
+      `:""}
 
-      card.hidden=!(matchesName&&matchesGame);
-    });
-  };
+      <div class="field">
+        <label>Description</label>
+        <textarea id="postDescription"
+          maxlength="1000"
+          placeholder="Add details about your trade">${esc(post?.description||"")}</textarea>
+      </div>
 
-  search.addEventListener("input",filter);
-  game.addEventListener("change",filter);
-});
-      
+      ${catalogSelectionHtml("offered",offered)}
+      ${catalogSelectionHtml("wanted",wanted)}
+
+      <div class="field">
+        <label>Contact (optional)</label>
+        <input id="postContact"
+          maxlength="120"
+          value="${esc(post?.contact||"")}"
+          placeholder="Your preferred contact method">
+      </div>
+
+      <div class="notice small">
+        Only select items that are part of your offer or request.
+        Cross-trading posts are kept separate from regular trading posts.
+      </div>
+
+      <button class="btn primary" style="width:100%" type="submit">
+        ${editing?"Save changes":"Publish post"}
+      </button>
+
+      <div id="postMessage" style="margin-top:10px"></div>
+    </form>
+    `
+  );
+
+  document.querySelectorAll(".catalog-picker").forEach(picker=>{
+    const search=picker.querySelector(".catalog-search");
+    const game=picker.querySelector(".catalog-game-filter");
+
+    const filter=()=>{
+      const q=search.value.toLowerCase().trim();
+      const gameId=game.value;
+
+      picker.querySelectorAll(".catalog-pick-card").forEach(card=>{
+        const checkbox=card.querySelector("input");
+        const item=itemById(checkbox.value);
+        const name=card.textContent.toLowerCase();
+
+        const matchesName=!q||name.includes(q);
+        const matchesGame=!gameId||String(item?.game_id)===gameId;
+
+        card.hidden=!(matchesName&&matchesGame);
+      });
+    };
+
+    search.addEventListener("input",filter);
+    game.addEventListener("change",filter);
+  });
+
   $("postForm").onsubmit=async e=>{
     e.preventDefault();
+
     const gameId=$("postGame").value;
     const offer=selectedCatalog("offered");
     const want=selectedCatalog("wanted");
+
     if(!offer.length&&!$("postDescription").value.trim()){
-      message($("postMessage"),"Add at least one offered item or a description.","error");return;
+      message($("postMessage"),"Add at least one offered item or a description.","error");
+      return;
     }
+
     if(!want.length){
-      message($("postMessage"),"Select at least one wanted item.","error");return;
+      message($("postMessage"),"Select at least one wanted item.","error");
+      return;
     }
+
     const payload={
       game_id:gameId?Number(gameId):null,
       item_name:offer[0]?.name||null,
@@ -420,18 +489,30 @@ document.querySelectorAll(".catalog-picker").forEach(picker=>{
       contact:$("postContact").value.trim(),
       updated_at:new Date().toISOString()
     };
+
     let result;
+
     if(editing){
-      result=await db.from("listings").update(payload).eq("id",post.id).eq("user_id",state.user.id);
+      result=await db.from("listings")
+        .update(payload)
+        .eq("id",post.id)
+        .eq("user_id",state.user.id);
     }else{
-      result=await db.from("listings").insert({...payload,user_id:state.user.id});
+      result=await db.from("listings")
+        .insert({...payload,user_id:state.user.id});
     }
+
     if(result.error){
-      message($("postMessage"),result.error.message,"error");return;
+      message($("postMessage"),result.error.message,"error");
+      return;
     }
-    closeModal();await refresh();showPage(cross?"cross":"trading");
+
+    closeModal();
+    await refresh();
+    showPage(cross?"cross":"trading");
   };
 }
+
 function editPost(id){
   const post=state.listings.find(p=>String(p.id)===String(id));
   if(!post||post.user_id!==state.user.id)return;
