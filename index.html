@@ -1,0 +1,202 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111827">
+<title>ROHBLOX — Trading & Value List</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="authScreen" class="auth-wrap">
+  <div class="auth-card">
+    <div class="brand">ROH<span>BLOX</span></div>
+    <p class="muted">Trading community & item value list</p>
+    <div id="authMessage"></div>
+    <div id="loginForm">
+      <h2 style="margin-top:22px">Welcome back</h2>
+      <div class="field"><label>Email</label><input id="loginEmail" type="email" autocomplete="email" placeholder="Email address"></div>
+      <div class="field"><label>Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Password"></div>
+      <button class="btn primary" style="width:100%" id="loginBtn">Log in</button>
+      <p class="muted small" style="text-align:center;margin-top:15px">New here? <a href="#" id="showSignup">Create an account</a></p>
+    </div>
+    <div id="signupForm" class="hidden">
+      <h2 style="margin-top:22px">Create account</h2>
+      <div class="field"><label>Username</label><input id="signupUsername" maxlength="24" placeholder="Choose a username"></div>
+      <div class="field"><label>Email</label><input id="signupEmail" type="email" autocomplete="email" placeholder="Email address"></div>
+      <div class="field"><label>Password</label><input id="signupPassword" type="password" autocomplete="new-password" placeholder="At least 6 characters"></div>
+      <button class="btn primary" style="width:100%" id="signupBtn">Create account</button>
+      <p class="muted small" style="text-align:center;margin-top:15px">Already registered? <a href="#" id="showLogin">Log in</a></p>
+    </div>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <header class="topbar">
+    <div class="brand">ROH<span>BLOX</span></div>
+    <div class="top-actions">
+      <span id="topUsername" class="muted desktop-only"></span>
+      <button class="btn small-btn ghost" id="notificationsBtn">Notifications <span id="notificationCount"></span></button>
+      <button class="btn small-btn" id="logoutBtn">Log out</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="nav-label">MAIN</div>
+      <button class="nav-btn active" data-page="home">⌂ Overview</button>
+      <button class="nav-btn" data-page="values">▦ Value List</button>
+      <button class="nav-btn" data-page="calculator">＋ Value Calculator</button>
+      <div class="nav-label">COMMUNITY</div>
+      <button class="nav-btn" data-page="trading">⇄ Trading Posts</button>
+      <button class="nav-btn" data-page="cross">⇆ Cross-Trading</button>
+      <button class="nav-btn" data-page="middlemen">◉ Middlemen</button>
+      <button class="nav-btn" data-page="announcements">▤ Announcements</button>
+      <div class="nav-label">PERSONAL</div>
+      <button class="nav-btn" data-page="favorites">♡ Favorites</button>
+      <button class="nav-btn" data-page="profile">◎ My Profile</button>
+      <button class="nav-btn admin-only hidden" data-page="admin">⚙ Admin Panel</button>
+    </aside>
+
+    <main class="main">
+      <section id="page-home" class="page active">
+        <div class="page-head">
+          <div><h1>Overview</h1><p class="muted">Your trading community at a glance.</p></div>
+          <button class="btn primary" data-go="trading">Create a post</button>
+        </div>
+        <div class="grid">
+          <div class="card"><div class="stat-label">Games</div><div class="stat" id="statGames">0</div></div>
+          <div class="card"><div class="stat-label">Catalogue items</div><div class="stat" id="statItems">0</div></div>
+          <div class="card"><div class="stat-label">Active trading posts</div><div class="stat" id="statPosts">0</div></div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <h2>Latest announcements</h2>
+          <div id="homeAnnouncements"></div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <h2>Recent trading posts</h2>
+          <div id="homePosts"></div>
+        </div>
+      </section>
+
+      <section id="page-values" class="page">
+        <div class="page-head">
+          <div><h1>Value List</h1><p class="muted">Browse games and their catalogue items.</p></div>
+        </div>
+        <div class="toolbar">
+          <input id="itemSearch" placeholder="Search items...">
+          <select id="gameFilter"><option value="">All games</option></select>
+          <select id="rarityFilter"><option value="">All rarities</option></select>
+          <select id="itemSort">
+            <option value="name">Name A–Z</option>
+            <option value="high">Highest value</option>
+            <option value="low">Lowest value</option>
+          </select>
+        </div>
+        <div id="itemsContainer" class="item-grid"></div>
+      </section>
+
+      <section id="page-calculator" class="page">
+        <div class="page-head">
+          <div><h1>Value Calculator</h1><p class="muted">Compare catalogue values. This is only a guide, not a guarantee of trade fairness.</p></div>
+        </div>
+        <div class="grid two">
+          <div class="card">
+            <h2>Your offer</h2>
+            <input id="calcOfferSearch" placeholder="Search an item..." style="margin-bottom:9px">
+            <div id="calcOfferOptions" class="check-list"></div>
+            <hr><div class="stat" id="offerTotal">0</div><div class="stat-label">Total offer value</div>
+          </div>
+          <div class="card">
+            <h2>You want</h2>
+            <input id="calcWantSearch" placeholder="Search an item..." style="margin-bottom:9px">
+            <div id="calcWantOptions" class="check-list"></div>
+            <hr><div class="stat" id="wantTotal">0</div><div class="stat-label">Total wanted value</div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:15px">
+          <h2>Comparison</h2>
+          <div id="calcResult" class="muted">Select items on both sides to compare.</div>
+          <button class="btn" id="clearCalculator" style="margin-top:12px">Clear calculator</button>
+        </div>
+      </section>
+
+      <section id="page-trading" class="page">
+        <div class="page-head">
+          <div><h1>Trading Posts</h1><p class="muted">Regular trades for supported games.</p></div>
+          <button class="btn primary" id="newTradeBtn">＋ Create post</button>
+        </div>
+        <div class="toolbar">
+          <input id="tradeSearch" placeholder="Search trading posts...">
+          <select id="tradeGameFilter"><option value="">All games</option></select>
+          <select id="tradeStatusFilter"><option value="active">Active</option><option value="">All statuses</option><option value="completed">Completed</option></select>
+        </div>
+        <div id="tradingPosts"></div>
+      </section>
+
+      <section id="page-cross" class="page">
+        <div class="page-head">
+          <div><h1>Cross-Trading</h1><p class="muted">A separate feed for cross-game offers. Check each game's rules before trading.</p></div>
+          <button class="btn primary" id="newCrossBtn">＋ Create post</button>
+        </div>
+        <div class="toolbar"><input id="crossSearch" placeholder="Search cross-trading posts..."></div>
+        <div id="crossPosts"></div>
+      </section>
+
+      <section id="page-middlemen" class="page">
+        <div class="page-head">
+          <div><h1>Middlemen</h1><p class="muted">Browse approved community middlemen.</p></div>
+          <button class="btn" id="applyMiddlemanBtn">Apply to become a middleman</button>
+        </div>
+        <div id="middlemenList"></div>
+        <div id="myApplication" style="margin-top:15px"></div>
+      </section>
+
+      <section id="page-announcements" class="page">
+        <div class="page-head"><div><h1>Announcements</h1><p class="muted">Updates from the administration.</p></div></div>
+        <div id="announcementsList"></div>
+      </section>
+
+      <section id="page-favorites" class="page">
+        <div class="page-head"><div><h1>Favorites</h1><p class="muted">Your saved catalogue items and posts.</p></div></div>
+        <h2>Saved items</h2><div id="favoriteItems" class="item-grid"></div>
+        <hr><h2>Saved trading posts</h2><div id="favoritePosts"></div>
+      </section>
+
+      <section id="page-profile" class="page">
+        <div class="page-head"><div><h1>My Profile</h1><p class="muted">Manage your community profile.</p></div></div>
+        <div class="card" style="max-width:620px">
+          <div class="field"><label>Display username</label><input id="profileUsername" maxlength="24"></div>
+          <div class="field"><label>Roblox username (not verified)</label><input id="profileRoblox" maxlength="40" placeholder="Your Roblox username"></div>
+          <div class="field"><label>Bio</label><textarea id="profileBio" maxlength="300" placeholder="Tell the community about yourself"></textarea></div>
+          <button class="btn primary" id="saveProfileBtn">Save profile</button>
+          <div id="profileMessage" style="margin-top:10px"></div>
+        </div>
+        <div class="card" style="max-width:620px;margin-top:14px">
+          <h2>Account information</h2>
+          <p id="profileEmail" class="muted"></p>
+          <p id="profileJoined" class="muted small"></p>
+        </div>
+      </section>
+
+      <section id="page-admin" class="page">
+        <div class="page-head"><div><h1>Admin Panel</h1><p class="muted">Manage the catalogue and community content.</p></div></div>
+        <div class="toolbar">
+          <button class="btn" data-admin-tab="games">Games</button>
+          <button class="btn" data-admin-tab="items">Items</button>
+          <button class="btn" data-admin-tab="announcements">Announcements</button>
+          <button class="btn" data-admin-tab="posts">Listings</button>
+          <button class="btn" data-admin-tab="middlemen">Middleman applications</button>
+        </div>
+        <div id="adminContent"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div id="modalRoot"></div>
+<script src="app.js" defer></script>
+</body>
+</html>
