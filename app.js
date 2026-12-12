@@ -355,30 +355,43 @@ function catalogSelectionHtml(id,selected=[]){
   </div>`;
 }
 
+
 function selectedCatalog(id){
-  return [...document.querySelectorAll(".catalog-picker").forEach(picker=>{
-    const search=picker.querySelector(".catalog-search");
-    const game=picker.querySelector(".catalog-game-filter");
+  return [...document.querySelectorAll(`[data-pick="${id}"]:checked`)].map(c=>{
+    const i=itemById(c.value);
+    return i?{
+      id:i.id,
+      name:i.name,
+      game_id:i.game_id,
+      value:Number(i.value||0)
+    }:null;
+  }).filter(Boolean);
+}
 
-    const filter=()=>{
-      const q=search.value.toLowerCase().trim();
-      const gameId=game.value;
+document.querySelectorAll(".catalog-picker").forEach(picker=>{
+  const search=picker.querySelector(".catalog-search");
+  const game=picker.querySelector(".catalog-game-filter");
 
-      picker.querySelectorAll(".catalog-pick-card").forEach(card=>{
-        const checkbox=card.querySelector("input");
-        const item=itemById(checkbox.value);
+  const filter=()=>{
+    const q=search.value.toLowerCase().trim();
+    const gameId=game.value;
 
-        const name=card.textContent.toLowerCase();
-        const matchesName=!q||name.includes(q);
-        const matchesGame=!gameId||String(item?.game_id)===gameId;
+    picker.querySelectorAll(".catalog-pick-card").forEach(card=>{
+      const checkbox=card.querySelector("input");
+      const item=itemById(checkbox.value);
+      const name=card.textContent.toLowerCase();
 
-        card.hidden=!(matchesName&&matchesGame);
-      });
-    };
+      const matchesName=!q||name.includes(q);
+      const matchesGame=!gameId||String(item?.game_id)===gameId;
 
-    search.addEventListener("input",filter);
-    game.addEventListener("change",filter);
-  });
+      card.hidden=!(matchesName&&matchesGame);
+    });
+  };
+
+  search.addEventListener("input",filter);
+  game.addEventListener("change",filter);
+});
+      
   $("postForm").onsubmit=async e=>{
     e.preventDefault();
     const gameId=$("postGame").value;
