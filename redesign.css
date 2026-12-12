@@ -741,3 +741,100 @@ th { font-size: 12px; }
   .nav-btn { font-size: 13px; }
   input, textarea, select { font-size: 14px; }
 }
+
+
+/* Marketplace image-based item selector */
+
+.catalog-picker {
+  margin-top: 18px;
+}
+
+.catalog-picker .catalog-search,
+.catalog-picker .catalog-game-filter {
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+.catalog-item-list {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 9px;
+  max-height: 340px;
+  overflow-y: auto;
+  padding: 3px;
+}
+
+.catalog-pick-card {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 9px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: #101b2a;
+  cursor: pointer;
+}
+
+.catalog-pick-card[hidden] {
+  display: none;
+}
+
+.catalog-pick-card:has(input:checked) {
+  border-color: #779cff;
+  background: #1c2c46;
+}
+
+.catalog-pick-card input {
+  flex-shrink: 0;
+  width: 17px;
+  min-height: 17px;
+}
+
+.catalog-pick-image {
+  position: relative;
+  flex-shrink: 0;
+  width: 54px;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #1b2b40;
+  color: #91a2b9;
+  font-size: 9px;
+}
+
+.catalog-pick-image img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 4px;
+  background: #1b2b40;
+}
+
+.catalog-pick-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 3px;
+}
+
+.catalog-pick-info strong {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.catalog-pick-info small {
+  font-size: 10px;
+  color: #9aacc4;
+}
+
+@media(max-width:420px) {
+  .catalog-item-list {
+    grid-template-columns: 1fr;
+  }
+}
