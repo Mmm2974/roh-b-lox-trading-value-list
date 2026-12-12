@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111827">
+<title>ROHBLOX — Trading & Value List</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root {
+  --bg:#0c111b;
+  --panel:#141c2a;
+  --panel2:#1a2535;
+  --line:#29364a;
+  --text:#edf2fa;
+  --muted:#91a0b5;
+  --accent:#7c9cff;
+  --accent2:#5278e8;
+  --green:#42c99a;
+  --red:#ff727e;
+  --yellow:#f4c66a;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;
+  font-size:14px;line-height:1.5;
+}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.topbar{
+  height:64px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 22px;border-bottom:1px solid var(--line);
+  background:#101725;position:sticky;top:0;z-index:20;
+}
+.brand{font-weight:850;font-size:19px;letter-spacing:.5px}
+.brand span{color:var(--accent)}
+.top-actions{display:flex;align-items:center;gap:10px}
+.shell{display:flex;min-height:calc(100vh - 64px)}
+.sidebar{
+  width:225px;flex-shrink:0;padding:18px 12px;
+  border-right:1px solid var(--line);background:#101725;
+}
+.nav-label{
+  color:#708198;font-size:10px;font-weight:800;
+  letter-spacing:1.3px;padding:12px 10px 7px;
+}
+.nav-btn{
+  width:100%;border:0;background:transparent;color:#b8c5d8;
+  text-align:left;padding:11px 12px;border-radius:9px;margin:2px 0;
+  display:flex;align-items:center;gap:10px;font-size:13px;
+}
+.nav-btn:hover,.nav-btn.active{background:#202d43;color:white}
+.nav-btn.active{box-shadow:inset 3px 0 var(--accent)}
+.main{min-width:0;flex:1;padding:25px;max-width:1500px;margin:0 auto;width:100%}
+.page{display:none}
+.page.active{display:block}
+.page-head{
+  display:flex;justify-content:space-between;align-items:flex-start;
+  gap:14px;margin-bottom:22px;flex-wrap:wrap;
+}
+h1{font-size:24px;line-height:1.2;margin:0 0 6px}
+h2{font-size:17px;margin:0 0 13px}
+h3{font-size:14px;margin:0 0 8px}
+p{margin:5px 0}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:var(--radius);padding:17px;min-width:0;
+}
+.stat{font-size:25px;font-weight:800;margin-top:5px}
+.stat-label{color:var(--muted);font-size:12px}
+.btn{
+  border:1px solid var(--line);border-radius:9px;padding:9px 13px;
+  color:var(--text);background:var(--panel2);font-weight:650;
+}
+.btn:hover{filter:brightness(1.15)}
+.btn.primary{background:var(--accent2);border-color:var(--accent2);color:white}
+.btn.danger{background:#48232d;border-color:#70313e;color:#ffb2b8}
+.btn.success{background:#173c35;border-color:#286653;color:#9af0d0}
+.btn.ghost{background:transparent}
+.btn.small-btn{padding:6px 9px;font-size:12px}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.field label{font-size:12px;color:#b5c2d4;font-weight:650}
+input,textarea,select{
+  width:100%;background:#0e1623;border:1px solid var(--line);
+  color:var(--text);border-radius:9px;padding:10px 11px;outline:none;
+}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+textarea{min-height:90px;resize:vertical}
+select option{background:#111827}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:15px}
+.toolbar input{flex:1;min-width:160px}
+.toolbar select{width:auto;min-width:130px}
+.item-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.item-card{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:12px;padding:12px;min-width:0;
+}
+.item-image{
+  width:100%;height:115px;object-fit:contain;background:#0e1623;
+  border-radius:8px;margin-bottom:9px;
+}
+.item-name{font-weight:750;overflow-wrap:anywhere}
+.item-value{font-weight:800;color:#a8bbff;margin-top:5px}
+.pill{
+  display:inline-block;border-radius:20px;padding:3px 8px;
+  background:#26344a;color:#b9caff;font-size:11px;
+}
+.pill.green{background:#173c35;color:#9af0d0}
+.pill.red{background:#48232d;color:#ffb2b8}
+.pill.yellow{background:#44371f;color:#f5d58f}
+.post{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:12px;padding:16px;margin-bottom:12px;
+}
+.post-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.post-items{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+.post-item{padding:6px 9px;background:#202d43;border-radius:8px;font-size:12px}
+.empty{
+  text-align:center;padding:35px 15px;color:var(--muted);
+  background:var(--panel);border:1px dashed var(--line);border-radius:12px;
+}
+.notice{
+  padding:11px 13px;border-radius:9px;background:#202d43;
+  border:1px solid var(--line);margin-bottom:12px;
+}
+.notice.error{background:#3c2028;color:#ffb7be}
+.notice.success{background:#17382f;color:#a2efd0}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:520px}
+th,td{padding:11px 9px;text-align:left;border-bottom:1px solid var(--line)}
+th{font-size:11px;color:var(--muted);text-transform:uppercase}
+td{font-size:13px}
+.modal{
+  position:fixed;inset:0;background:#000a;z-index:50;
+  display:flex;align-items:center;justify-content:center;padding:15px;
+}
+.modal-box{
+  width:min(560px,100%);max-height:90vh;overflow:auto;
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:15px;padding:20px;
+}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.check-list{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:7px;max-height:210px;overflow:auto;padding:8px;
+  border:1px solid var(--line);border-radius:9px;
+}
+.check-option{
+  display:flex;gap:7px;align-items:center;background:#0e1623;
+  padding:7px;border-radius:7px;font-size:12px;min-width:0;
+}
+.check-option input{width:auto}
+.avatar{
+  width:36px;height:36px;border-radius:50%;object-fit:cover;
+  background:#29364a;display:inline-flex;align-items:center;justify-content:center;
+}
+.auth-wrap{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  padding:18px;background:radial-gradient(circle at top,#1b2b49,#0c111b 60%);
+}
+.auth-card{
+  width:min(420px,100%);background:var(--panel);
+  border:1px solid var(--line);border-radius:16px;padding:25px;
+}
+.auth-card .brand{font-size:23px;margin-bottom:6px}
+.mobile-menu{display:none}
+hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+@media(max-width:900px){
+  .sidebar{width:190px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .item-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:650px){
+  .topbar{height:58px;padding:0 13px}
+  .shell{display:block}
+  .sidebar{
+    display:flex;width:100%;overflow-x:auto;padding:7px;
+    border-right:0;border-bottom:1px solid var(--line);gap:4px;
+    position:sticky;top:58px;z-index:15;
+  }
+  .nav-label{display:none}
+  .nav-btn{width:auto;white-space:nowrap;padding:9px 11px;margin:0}
+  .nav-btn.active{box-shadow:inset 0 -2px var(--accent)}
+  .main{padding:17px 13px}
+  .grid,.grid.two{grid-template-columns:1fr}
+  .item-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .item-card{padding:9px}
+  .item-image{height:90px}
+  h1{font-size:21px}
+  .form-grid{grid-template-columns:1fr}
+  .top-actions .desktop-only{display:none}
+}
+</style>
+</head>
+<body>
+  <div id="authScreen" class="auth-wrap">
+  <div class="auth-card">
+    <div class="brand">ROH<span>BLOX</span></div>
+    <p class="muted">Trading community & item value list</p>
+    <div id="authMessage"></div>
+    <div id="loginForm">
+      <h2 style="margin-top:22px">Welcome back</h2>
+      <div class="field"><label>Email</label><input id="loginEmail" type="email" autocomplete="email" placeholder="Email address"></div>
+      <div class="field"><label>Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Password"></div>
+      <button class="btn primary" style="width:100%" id="loginBtn">Log in</button>
+      <p class="muted small" style="text-align:center;margin-top:15px">New here? <a href="#" id="showSignup">Create an account</a></p>
+    </div>
+    <div id="signupForm" class="hidden">
+      <h2 style="margin-top:22px">Create account</h2>
+      <div class="field"><label>Username</label><input id="signupUsername" maxlength="24" placeholder="Choose a username"></div>
+      <div class="field"><label>Email</label><input id="signupEmail" type="email" autocomplete="email" placeholder="Email address"></div>
+      <div class="field"><label>Password</label><input id="signupPassword" type="password" autocomplete="new-password" placeholder="At least 6 characters"></div>
+      <button class="btn primary" style="width:100%" id="signupBtn">Create account</button>
+      <p class="muted small" style="text-align:center;margin-top:15px">Already registered? <a href="#" id="showLogin">Log in</a></p>
+    </div>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <header class="topbar">
+    <div class="brand">ROH<span>BLOX</span></div>
+    <div class="top-actions">
+      <span id="topUsername" class="muted desktop-only"></span>
+      <button class="btn small-btn ghost" id="notificationsBtn">Notifications <span id="notificationCount"></span></button>
+      <button class="btn small-btn" id="logoutBtn">Log out</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="nav-label">MAIN</div>
+      <button class="nav-btn active" data-page="home">⌂ Overview</button>
+      <button class="nav-btn" data-page="values">▦ Value List</button>
+      <button class="nav-btn" data-page="calculator">＋ Value Calculator</button>
+      <div class="nav-label">COMMUNITY</div>
+      <button class="nav-btn" data-page="trading">⇄ Trading Posts</button>
+      <button class="nav-btn" data-page="cross">⇆ Cross-Trading</button>
+      <button class="nav-btn" data-page="middlemen">◉ Middlemen</button>
+      <button class="nav-btn" data-page="announcements">▤ Announcements</button>
+      <div class="nav-label">PERSONAL</div>
+      <button class="nav-btn" data-page="favorites">♡ Favorites</button>
+      <button class="nav-btn" data-page="profile">◎ My Profile</button>
+      <button class="nav-btn admin-only hidden" data-page="admin">⚙ Admin Panel</button>
+    </aside>
+
+    <main class="main">
+      <section id="page-home" class="page active">
+        <div class="page-head">
+          <div><h1>Overview</h1><p class="muted">Your trading community at a glance.</p></div>
+          <button class="btn primary" data-go="trading">Create a post</button>
+        </div>
+        <div class="grid">
+          <div class="card"><div class="stat-label">Games</div><div class="stat" id="statGames">0</div></div>
+          <div class="card"><div class="stat-label">Catalogue items</div><div class="stat" id="statItems">0</div></div>
+          <div class="card"><div class="stat-label">Active trading posts</div><div class="stat" id="statPosts">0</div></div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <h2>Latest announcements</h2>
+          <div id="homeAnnouncements"></div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <h2>Recent trading posts</h2>
+          <div id="homePosts"></div>
+        </div>
+      </section>
+
+      <section id="page-values" class="page">
+        <div class="page-head">
+          <div><h1>Value List</h1><p class="muted">Browse games and their catalogue items.</p></div>
+        </div>
+        <div class="toolbar">
+          <input id="itemSearch" placeholder="Search items...">
+          <select id="gameFilter"><option value="">All games</option></select>
+          <select id="rarityFilter"><option value="">All rarities</option></select>
+          <select id="itemSort">
+            <option value="name">Name A–Z</option>
+            <option value="high">Highest value</option>
+            <option value="low">Lowest value</option>
+          </select>
+        </div>
+        <div id="itemsContainer" class="item-grid"></div>
+      </section>
+
+      <section id="page-calculator" class="page">
+        <div class="page-head">
+          <div><h1>Value Calculator</h1><p class="muted">Compare catalogue values. This is only a guide, not a guarantee of trade fairness.</p></div>
+        </div>
+        <div class="grid two">
+          <div class="card">
+            <h2>Your offer</h2>
+            <input id="calcOfferSearch" placeholder="Search an item..." style="margin-bottom:9px">
+            <div id="calcOfferOptions" class="check-list"></div>
+            <hr><div class="stat" id="offerTotal">0</div><div class="stat-label">Total offer value</div>
+          </div>
+          <div class="card">
+            <h2>You want</h2>
+            <input id="calcWantSearch" placeholder="Search an item..." style="margin-bottom:9px">
+            <div id="calcWantOptions" class="check-list"></div>
+            <hr><div class="stat" id="wantTotal">0</div><div class="stat-label">Total wanted value</div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:15px">
+          <h2>Comparison</h2>
+          <div id="calcResult" class="muted">Select items on both sides to compare.</div>
+          <button class="btn" id="clearCalculator" style="margin-top:12px">Clear calculator</button>
+        </div>
+      </section>
+
+      <section id="page-trading" class="page">
+        <div class="page-head">
+          <div><h1>Trading Posts</h1><p class="muted">Regular trades for supported games.</p></div>
+          <button class="btn primary" id="newTradeBtn">＋ Create post</button>
+        </div>
+        <div class="toolbar">
+          <input id="tradeSearch" placeholder="Search trading posts...">
+          <select id="tradeGameFilter"><option value="">All games</option></select>
+          <select id="tradeStatusFilter"><option value="active">Active</option><option value="">All statuses</option><option value="completed">Completed</option></select>
+        </div>
+        <div id="tradingPosts"></div>
+      </section>
+
+      <section id="page-cross" class="page">
+        <div class="page-head">
+          <div><h1>Cross-Trading</h1><p class="muted">A separate feed for cross-game offers. Check each game's rules before trading.</p></div>
+          <button class="btn primary" id="newCrossBtn">＋ Create post</button>
+        </div>
+        <div class="toolbar"><input id="crossSearch" placeholder="Search cross-trading posts..."></div>
+        <div id="crossPosts"></div>
+      </section>
+
+      <section id="page-middlemen" class="page">
+        <div class="page-head">
+          <div><h1>Middlemen</h1><p class="muted">Browse approved community middlemen.</p></div>
+          <button class="btn" id="applyMiddlemanBtn">Apply to become a middleman</button>
+        </div>
+        <div id="middlemenList"></div>
+        <div id="myApplication" style="margin-top:15px"></div>
+      </section>
+
+      <section id="page-announcements" class="page">
+        <div class="page-head"><div><h1>Announcements</h1><p class="muted">Updates from the administration.</p></div></div>
+        <div id="announcementsList"></div>
+      </section>
+
+      <section id="page-favorites" class="page">
+        <div class="page-head"><div><h1>Favorites</h1><p class="muted">Your saved catalogue items and posts.</p></div></div>
+        <h2>Saved items</h2><div id="favoriteItems" class="item-grid"></div>
+        <hr><h2>Saved trading posts</h2><div id="favoritePosts"></div>
+      </section>
+
+      <section id="page-profile" class="page">
+        <div class="page-head"><div><h1>My Profile</h1><p class="muted">Manage your community profile.</p></div></div>
+        <div class="card" style="max-width:620px">
+          <div class="field"><label>Display username</label><input id="profileUsername" maxlength="24"></div>
+          <div class="field"><label>Roblox username (not verified)</label><input id="profileRoblox" maxlength="40" placeholder="Your Roblox username"></div>
+          <div class="field"><label>Bio</label><textarea id="profileBio" maxlength="300" placeholder="Tell the community about yourself"></textarea></div>
+          <button class="btn primary" id="saveProfileBtn">Save profile</button>
+          <div id="profileMessage" style="margin-top:10px"></div>
+        </div>
+        <div class="card" style="max-width:620px;margin-top:14px">
+          <h2>Account information</h2>
+          <p id="profileEmail" class="muted"></p>
+          <p id="profileJoined" class="muted small"></p>
+        </div>
+      </section>
+
+      <section id="page-admin" class="page">
+        <div class="page-head"><div><h1>Admin Panel</h1><p class="muted">Manage the catalogue and community content.</p></div></div>
+        <div class="toolbar">
+          <button class="btn" data-admin-tab="games">Games</button>
+          <button class="btn" data-admin-tab="items">Items</button>
+          <button class="btn" data-admin-tab="announcements">Announcements</button>
+          <button class="btn" data-admin-tab="posts">Listings</button>
+          <button class="btn" data-admin-tab="middlemen">Middleman applications</button>
+        </div>
+        <div id="adminContent"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div id="modalRoot"></div>
+<script>
+const SUPABASE_URL = "https://xmmtmgubxxsvmrgjkgef.supabase.co";
+const SUPABASE_KEY = "sb_publishable_KNjX5T0YjVRKraRcpLMFlg_SBghRQ9A";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const $ = id => document.getElementById(id);
+const state = {
+  user:null, profile:null, isAdmin:false,
+  games:[], items:[], listings:[], profiles:[],
+  announcements:[], middlemen:[], notifications:[],
+  favorites:[], listingFavorites:[],
+  offerIds:[], wantIds:[], adminTab:"games"
+};
+
+function esc(value=""){
+  return String(value).replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+function money(value){
+  return Number(value||0).toLocaleString("en-US",{maximumFractionDigits:2});
+}
+function message(target,text,type=""){
+  if(!target)return;
+  target.innerHTML = text ? `<div class="notice ${type}">${esc(text)}</div>` : "";
+}
+function empty(text){
+  return `<div class="empty">${esc(text)}</div>`;
+}
+function gameName(id){
+  return state.games.find(g=>String(g.id)===String(id))?.name || "Other game";
+}
+function itemById(id){
+  return state.items.find(i=>String(i.id)===String(id));
+}
+function profileById(id){
+  return state.profiles.find(p=>p.id===id);
+}
+function isCross(post){
+  return post.post_type==="cross" || post.type==="cross";
+}
+function postStatus(post){
+  return post.status || "active";
+}
+function itemList(post,field){
+  const raw = post[field];
+  if(Array.isArray(raw))return raw;
+  if(typeof raw==="string" && raw.trim()){
+    try{return JSON.parse(raw)}catch{return []}
+  }
+  return [];
+}
+function itemNames(list){
+  return list.map(x=>x.name || itemById(x.id)?.name || "Item").join(", ");
+}
+function showPage(name){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  $("page-"+name)?.classList.add("active");
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
+  if(name==="favorites")renderFavorites();
+  if(name==="middlemen")loadMiddlemen();
+  if(name==="admin" && state.isAdmin)renderAdmin();
+}
+function openModal(title,content){
+  $("modalRoot").innerHTML=`
+    <div class="modal" id="modalBackdrop">
+      <div class="modal-box">
+        <div class="modal-head"><h2>${esc(title)}</h2>
+          <button class="btn small-btn" id="closeModal">Close</button>
+        </div>${content}
+      </div>
+    </div>`;
+  $("closeModal").onclick=closeModal;
+  $("modalBackdrop").addEventListener("click",e=>{
+    if(e.target.id==="modalBackdrop")closeModal();
+  });
+}
+function closeModal(){$("modalRoot").innerHTML="";}
+
+async function getAdminStatus(userId){
+  const {data,error}=await db.from("admin_users").select("user_id").eq("user_id",userId).maybeSingle();
+  if(error){console.warn("Admin check:",error.message);return false;}
+  return !!data;
+}
+async function ensureProfile(user){
+  const {data,error}=await db.from("profiles").select("*").eq("id",user.id).maybeSingle();
+  if(error)throw error;
+  if(data)return data;
+  const username=(user.user_metadata?.username || user.email?.split("@")[0] || "Player").slice(0,24);
+  const {data:created,error:createError}=await db.from("profiles")
+    .insert({id:user.id,username})
+    .select("*").single();
+  if(createError)throw createError;
+  return created;
+}
+async function loadAll(){
+  const results=await Promise.all([
+    db.from("games").select("*").order("name"),
+    db.from("items").select("*").order("name"),
+    db.from("listings").select("*").order("created_at",{ascending:false}),
+    db.from("announcements").select("*").order("created_at",{ascending:false}),
+    db.from("profiles").select("*"),
+    db.from("favorites").select("*").eq("user_id",state.user.id),
+    db.from("listing_favorites").select("*").eq("user_id",state.user.id),
+    db.from("notifications").select("*").eq("user_id",state.user.id).order("created_at",{ascending:false})
+  ]);
+  const names=["games","items","listings","announcements","profiles","favorites","listingFavorites","notifications"];
+  results.forEach((r,i)=>{
+    if(r.error)console.warn("Loading "+names[i]+":",r.error.message);
+    state[names[i]]=r.data||[];
+  });
+  state.profile=state.profiles.find(p=>p.id===state.user.id)||state.profile;
+  updateApp();
+}
+function updateApp(){
+  $("authScreen").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  $("topUsername").textContent=state.profile?.username || state.user.email;
+  document.querySelectorAll(".admin-only").forEach(el=>el.classList.toggle("hidden",!state.isAdmin));
+  $("statGames").textContent=state.games.length;
+  $("statItems").textContent=state.items.length;
+  $("statPosts").textContent=state.listings.filter(p=>postStatus(p)==="active").length;
+  $("notificationCount").textContent=state.notifications.filter(n=>!n.read).length || "";
+  renderHome();
+  renderValues();
+  renderPosts("trading");
+  renderPosts("cross");
+  renderAnnouncements();
+  renderProfile();
+  renderCalculator();
+}
+function renderHome(){
+  const latest=state.announcements.slice(0,3);
+  $("homeAnnouncements").innerHTML=latest.length?latest.map(a=>`
+    <div class="post"><strong>${esc(a.title)}</strong>
+    <p>${esc(a.body)}</p><span class="muted small">${new Date(a.created_at).toLocaleString()}</span></div>`).join(""):empty("No announcements yet.");
+  const posts=state.listings.filter(p=>postStatus(p)==="active").slice(0,4);
+  $("homePosts").innerHTML=posts.length?posts.map(renderPostCard).join(""):empty("No trading posts yet.");
+}
+function renderValues(){
+  const gameOptions=state.games.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join("");
+  $("gameFilter").innerHTML='<option value="">All games</option>'+gameOptions;
+  $("tradeGameFilter").innerHTML='<option value="">All games</option>'+gameOptions;
+  const rarities=[...new Set(state.items.map(i=>i.rarity).filter(Boolean))].sort();
+  $("rarityFilter").innerHTML='<option value="">All rarities</option>'+rarities.map(r=>`<option>${esc(r)}</option>`).join("");
+  const q=($("itemSearch").value||"").toLowerCase();
+  const game=$("gameFilter").value, rarity=$("rarityFilter").value, sort=$("itemSort").value;
+  let items=state.items.filter(i=>
+    (!q||i.name.toLowerCase().includes(q)) &&
+    (!game||String(i.game_id)===game) &&
+    (!rarity||i.rarity===rarity)
+  );
+  if(sort==="high")items.sort((a,b)=>Number(b.value)-Number(a.value));
+  else if(sort==="low")items.sort((a,b)=>Number(a.value)-Number(b.value));
+  else items.sort((a,b)=>a.name.localeCompare(b.name));
+  $("itemsContainer").innerHTML=items.length?items.map(i=>`
+    <div class="item-card">
+      ${i.image_url?`<img class="item-image" src="${esc(i.image_url)}" alt="" onerror="this.style.display='none'">`:""}
+      <div class="item-name">${esc(i.name)}</div>
+      <div class="muted small">${esc(gameName(i.game_id))}</div>
+      <div class="item-value">${money(i.value)} value</div>
+      <div class="muted small">${esc(i.rarity||"Unspecified rarity")} ${i.demand?"· "+esc(i.demand):""}</div>
+      <button class="btn small-btn" style="margin-top:10px" onclick="toggleItemFavorite(${Number(i.id)})">
+        ${state.favorites.some(f=>String(f.item_id)===String(i.id))?"♥ Saved":"♡ Save"}
+      </button>
+    </div>`).join(""):empty("No items found. The catalogue will appear when an admin adds games and items.");
+}
+function renderPostCard(post){
+  const owner=profileById(post.user_id);
+  const offered=itemList(post,"offering_items");
+  const wanted=itemList(post,"wanted_catalog_items");
+  const mine=post.user_id===state.user.id;
+  const saved=state.listingFavorites.some(f=>String(f.listing_id)===String(post.id));
+  return `<article class="post">
+    <div class="post-top">
+      <div><strong>${esc(owner?.username||"Community member")}</strong>
+        <div class="muted small">${esc(gameName(post.game_id))} · ${new Date(post.created_at).toLocaleString()}</div>
+      </div>
+      <span class="pill ${postStatus(post)==="active"?"green":""}">${esc(postStatus(post))}</span>
+    </div>
+    ${post.description?`<p style="margin-top:12px">${esc(post.description)}</p>`:""}
+    ${post.external_game?`<p class="muted small">Other game: ${esc(post.external_game)}</p>`:""}
+    <div class="small muted" style="margin-top:12px">OFFERING</div>
+    <div class="post-items">${offered.length?offered.map(x=>`<span class="post-item">${esc(x.name)} · ${money(x.value)}</span>`).join(""):esc(post.offered_items||post.offering||"Not specified")}</div>
+    <div class="small muted">LOOKING FOR</div>
+    <div class="post-items">${wanted.length?wanted.map(x=>`<span class="post-item">${esc(x.name)} · ${money(x.value)}</span>`).join(""):esc(post.wanted_items||post.wanting||"Not specified")}</div>
+    ${post.contact?`<p class="muted small">Contact: ${esc(post.contact)}</p>`:""}
+    <div class="btn-row" style="margin-top:12px">
+      <button class="btn small-btn" onclick="togglePostFavorite(${Number(post.id)})">${saved?"♥ Saved":"♡ Save post"}</button>
+      ${mine?`<button class="btn small-btn" onclick="editPost(${Number(post.id)})">Edit</button>
+      <button class="btn small-btn danger" onclick="deletePost(${Number(post.id)})">Delete</button>`:""}
+      ${mine&&postStatus(post)==="active"?`<button class="btn small-btn success" onclick="completePost(${Number(post.id)})">Mark completed</button>`:""}
+    </div>
+  </article>`;
+}
+function renderPosts(kind){
+  const cross=kind==="cross";
+  const target=$(cross?"crossPosts":"tradingPosts");
+  const search=$(cross?"crossSearch":"tradeSearch")?.value?.toLowerCase()||"";
+  const game=$(cross?"":"tradeGameFilter")?.value||"";
+  const status=$(cross?"":"tradeStatusFilter")?.value;
+  let posts=state.listings.filter(p=>isCross(p)===cross);
+  if(!cross&&status)posts=posts.filter(p=>postStatus(p)===status);
+  if(!cross&&game)posts=posts.filter(p=>String(p.game_id)===game);
+  if(search)posts=posts.filter(p=>
+    [p.description,p.offered_items,p.wanted_items,p.external_game,p.offering,p.wanting]
+    .some(v=>String(v||"").toLowerCase().includes(search))
+  );
+  target.innerHTML=posts.length?posts.map(renderPostCard).join(""):empty(cross?"No cross-trading posts yet.":"No trading posts found.");
+}
+function renderAnnouncements(){
+  $("announcementsList").innerHTML=state.announcements.length?state.announcements.map(a=>`
+    <div class="post"><h3>${esc(a.title)}</h3><p>${esc(a.body)}</p>
+    <span class="muted small">${new Date(a.created_at).toLocaleString()}</span></div>`).join(""):empty("No announcements have been posted.");
+}
+function renderProfile(){
+  if(!state.profile)return;
+  $("profileUsername").value=state.profile.username||"";
+  $("profileRoblox").value=state.profile.roblox_username||"";
+  $("profileBio").value=state.profile.bio||"";
+  $("profileEmail").textContent="Email: "+(state.user.email||"");
+  $("profileJoined").textContent="Account created: "+new Date(state.user.created_at).toLocaleDateString();
+}
+function renderCalculator(){
+  const makeOptions=(side,searchId)=>{
+    const q=$(searchId).value.toLowerCase();
+    return state.items.filter(i=>!q||i.name.toLowerCase().includes(q)).map(i=>`
+      <label class="check-option">
+        <input type="checkbox" data-calc="${side}" value="${i.id}"
+        ${(side==="offer"?state.offerIds:state.wantIds).includes(String(i.id))?"checked":""}>
+        <span>${esc(i.name)} <span class="muted">(${money(i.value)})</span></span>
+      </label>`).join("");
+  };
+  $("calcOfferOptions").innerHTML=makeOptions("offer","calcOfferSearch")||'<span class="muted small">No matching items.</span>';
+  $("calcWantOptions").innerHTML=makeOptions("want","calcWantSearch")||'<span class="muted small">No matching items.</span>';
+  const total=ids=>ids.reduce((sum,id)=>sum+Number(itemById(id)?.value||0),0);
+  const a=total(state.offerIds),b=total(state.wantIds);
+  $("offerTotal").textContent=money(a);
+  $("wantTotal").textContent=money(b);
+  $("calcResult").textContent=a||b?`Difference: ${money(Math.abs(a-b))} · ${a>b?"Your offer is higher by value.":b>a?"The wanted side is higher by value.":"Both sides have equal listed value."}`:"Select items on both sides to compare.";
+}
+  async function refresh(){await loadAll();}
+
+async function toggleItemFavorite(id){
+  const exists=state.favorites.find(f=>String(f.item_id)===String(id));
+  const result=exists
+    ?await db.from("favorites").delete().eq("user_id",state.user.id).eq("item_id",id)
+    :await db.from("favorites").insert({user_id:state.user.id,item_id:id,type:"item"});
+  if(result.error)return alert(result.error.message);
+  await refresh();
+}
+async function togglePostFavorite(id){
+  const exists=state.listingFavorites.find(f=>String(f.listing_id)===String(id));
+  const result=exists
+    ?await db.from("listing_favorites").delete().eq("user_id",state.user.id).eq("listing_id",id)
+    :await db.from("listing_favorites").insert({user_id:state.user.id,listing_id:id});
+  if(result.error)return alert(result.error.message);
+  await refresh();
+}
+function renderFavorites(){
+  const items=state.favorites.map(f=>itemById(f.item_id)).filter(Boolean);
+  $("favoriteItems").innerHTML=items.length?items.map(i=>`
+    <div class="item-card">
+      ${i.image_url?`<img class="item-image" src="${esc(i.image_url)}" alt="">`:""}
+      <div class="item-name">${esc(i.name)}</div>
+      <div class="muted small">${esc(gameName(i.game_id))}</div>
+      <div class="item-value">${money(i.value)}</div>
+      <button class="btn small-btn" onclick="toggleItemFavorite(${Number(i.id)})">Remove</button>
+    </div>`).join(""):empty("You have not saved any items.");
+  const posts=state.listingFavorites.map(f=>state.listings.find(p=>String(p.id)===String(f.listing_id))).filter(Boolean);
+  $("favoritePosts").innerHTML=posts.length?posts.map(renderPostCard).join(""):empty("You have not saved any trading posts.");
+}
+
+function catalogSelectionHtml(id,selected=[]){
+  const chosen=selected.map(x=>String(x.id));
+  return `<div class="field"><label>${esc(id)}</label>
+    <input class="catalog-search" data-search="${id}" placeholder="Search catalogue items...">
+    <div class="check-list" id="${id}Options">
+      ${state.items.map(i=>`
+        <label class="check-option">
+          <input type="checkbox" data-pick="${id}" value="${i.id}" ${chosen.includes(String(i.id))?"checked":""}>
+          <span>${esc(i.name)} <span class="muted">(${money(i.value)})</span></span>
+        </label>`).join("")}
+    </div>
+  </div>`;
+}
+function selectedCatalog(id){
+  return [...document.querySelectorAll(`[data-pick="${id}"]:checked`)].map(c=>{
+    const i=itemById(c.value);
+    return i?{id:i.id,name:i.name,game_id:i.game_id,value:Number(i.value||0)}:null;
+  }).filter(Boolean);
+}
+function openPostForm(post=null,cross=false){
+  const editing=!!post;
+  const offered=itemList(post||{},"offering_items");
+  const wanted=itemList(post||{},"wanted_catalog_items");
+  const gameOpts=state.games.map(g=>`<option value="${g.id}" ${String(post?.game_id)===String(g.id)?"selected":""}>${esc(g.name)}</option>`).join("");
+  openModal(editing?"Edit trading post":cross?"New cross-trading post":"New trading post",`
+    <form id="postForm">
+      <div class="field"><label>Game</label>
+        <select id="postGame"><option value="">Select a game</option>${gameOpts}</select>
+      </div>
+      ${cross?`<div class="field"><label>Other game / platform</label><input id="postExternal" value="${esc(post?.external_game||"")}" placeholder="Name the other game"></div>`:""}
+      <div class="field"><label>Description</label><textarea id="postDescription" maxlength="1000" placeholder="Add details about your trade">${esc(post?.description||"")}</textarea></div>
+      ${catalogSelectionHtml("offered",offered)}
+      ${catalogSelectionHtml("wanted",wanted)}
+      <div class="field"><label>Contact (optional)</label><input id="postContact" maxlength="120" value="${esc(post?.contact||"")}" placeholder="Your preferred contact method"></div>
+      <div class="notice small">Only select items that are part of your offer or request. Cross-trading posts are kept separate from regular trading posts.</div>
+      <button class="btn primary" style="width:100%" type="submit">${editing?"Save changes":"Publish post"}</button>
+      <div id="postMessage" style="margin-top:10px"></div>
+    </form>`);
+  document.querySelectorAll(".catalog-search").forEach(input=>{
+    input.addEventListener("input",()=>{
+      const q=input.value.toLowerCase();
+      document.querySelectorAll(`[data-pick="${input.dataset.search}"]`).forEach(c=>{
+        c.closest("label").style.display=c.parentElement.textContent.toLowerCase().includes(q)?"flex":"none";
+      });
+    });
+  });
+  $("postForm").onsubmit=async e=>{
+    e.preventDefault();
+    const gameId=$("postGame").value;
+    const offer=selectedCatalog("offered");
+    const want=selectedCatalog("wanted");
+    if(!offer.length&&!$("postDescription").value.trim()){
+      message($("postMessage"),"Add at least one offered item or a description.","error");return;
+    }
+    if(!want.length){
+      message($("postMessage"),"Select at least one wanted item.","error");return;
+    }
+    const payload={
+      game_id:gameId?Number(gameId):null,
+      item_name:offer[0]?.name||null,
+      description:$("postDescription").value.trim(),
+      status:post?.status||"active",
+      post_type:cross?"cross":"trade",
+      type:cross?"cross":"trade",
+      external_game:cross?$("postExternal").value.trim():null,
+      offered_items:offer.map(x=>x.name).join(", "),
+      wanted_items:want.map(x=>x.name).join(", "),
+      offering:offer.map(x=>x.name).join(", "),
+      wanting:want.map(x=>x.name).join(", "),
+      offering_items:offer,
+      wanted_catalog_items:want,
+      contact:$("postContact").value.trim(),
+      updated_at:new Date().toISOString()
+    };
+    let result;
+    if(editing){
+      result=await db.from("listings").update(payload).eq("id",post.id).eq("user_id",state.user.id);
+    }else{
+      result=await db.from("listings").insert({...payload,user_id:state.user.id});
+    }
+    if(result.error){
+      message($("postMessage"),result.error.message,"error");return;
+    }
+    closeModal();await refresh();showPage(cross?"cross":"trading");
+  };
+}
+function editPost(id){
+  const post=state.listings.find(p=>String(p.id)===String(id));
+  if(!post||post.user_id!==state.user.id)return;
+  openPostForm(post,isCross(post));
+}
+async function deletePost(id){
+  if(!confirm("Delete this trading post?"))return;
+  const {error}=await db.from("listings").delete().eq("id",id).eq("user_id",state.user.id);
+  if(error)return alert(error.message);
+  await refresh();
+}
+async function completePost(id){
+  const {error}=await db.from("listings").update({status:"completed",updated_at:new Date().toISOString()})
+    .eq("id",id).eq("user_id",state.user.id);
+  if(error)return alert(error.message);
+  await refresh();
+}
+
+async function saveProfile(){
+  const username=$("profileUsername").value.trim();
+  if(!username)return message($("profileMessage"),"Username cannot be empty.","error");
+  const updates={
+    username,
+    roblox_username:$("profileRoblox").value.trim(),
+    bio:$("profileBio").value.trim()
+  };
+  const {data,error}=await db.from("profiles").update(updates)
+    .eq("id",state.user.id).select("*").single();
+  if(error)return message($("profileMessage"),error.message,"error");
+  state.profile=data;
+  message($("profileMessage"),"Profile saved.","success");
+  $("topUsername").textContent=data.username;
+}
+
+async function loadMiddlemen(){
+  const {data,error}=await db.from("middleman_applications").select("*").eq("status","approved").order("created_at",{ascending:false});
+  if(error){
+    $("middlemenList").innerHTML=empty("Could not load approved middlemen.");
+    console.warn(error.message);return;
+  }
+  state.middlemen=data||[];
+  $("middlemenList").innerHTML=state.middlemen.length?state.middlemen.map(m=>`
+    <div class="post"><strong>${esc(m.display_name||"Middleman")}</strong>
+    <span class="pill green">Approved</span>
+    <p class="muted small">Roblox username: ${esc(m.roblox_username||"Not provided")}</p>
+    <p>${esc(m.experience||"")}</p></div>`).join(""):empty("No approved middlemen yet.");
+  const {data:mine}=await db.from("middleman_applications").select("*").eq("user_id",state.user.id).order("created_at",{ascending:false}).limit(1);
+  $("myApplication").innerHTML=mine?.length?`<div class="card"><h3>Your application</h3><span class="pill">${esc(mine[0].status)}</span><p class="muted small">${esc(mine[0].reason||"")}</p></div>`:"";
+}
+function openMiddlemanApplication(){
+  openModal("Middleman application",`
+    <form id="middlemanForm">
+      <div class="field"><label>Display name</label><input id="mmName" required maxlength="50"></div>
+      <div class="field"><label>Roblox username</label><input id="mmRoblox" required maxlength="40"></div>
+      <div class="field"><label>Experience</label><textarea id="mmExperience" required maxlength="1000" placeholder="Describe your experience helping with trades"></textarea></div>
+      <div class="field"><label>Reason for applying</label><textarea id="mmReason" required maxlength="1000"></textarea></div>
+      <button class="btn primary" style="width:100%">Submit application</button>
+      <div id="mmMessage" style="margin-top:10px"></div>
+    </form>`);
+  $("middlemanForm").onsubmit=async e=>{
+    e.preventDefault();
+    const {error}=await db.from("middleman_applications").insert({
+      user_id:state.user.id,
+      display_name:$("mmName").value.trim(),
+      roblox_username:$("mmRoblox").value.trim(),
+      experience:$("mmExperience").value.trim(),
+      reason:$("mmReason").value.trim(),
+      status:"pending"
+    });
+    if(error)return message($("mmMessage"),error.message,"error");
+    closeModal();await loadMiddlemen();
+    alert("Application submitted for review.");
+  };
+}
+
+async function showNotifications(){
+  openModal("Notifications",state.notifications.length?state.notifications.map(n=>`
+    <div class="post"><strong>${esc(n.title)}</strong>
+    <p>${esc(n.body)}</p><span class="muted small">${new Date(n.created_at).toLocaleString()}</span>
+    ${!n.read?`<button class="btn small-btn" onclick="markNotificationRead(${Number(n.id)})">Mark read</button>`:""}
+    </div>`).join(""):empty("No notifications yet."));
+}
+async function markNotificationRead(id){
+  const {error}=await db.from("notifications").update({read:true}).eq("id",id).eq("user_id",state.user.id);
+  if(error)return alert(error.message);
+  await refresh();showNotifications();
+}
+
+function renderAdmin(){
+  if(!state.isAdmin)return;
+  const root=$("adminContent");
+  if(state.adminTab==="games"){
+    root.innerHTML=`
+      <div class="card"><h2>Add a game</h2>
+      <form id="addGameForm">
+        <div class="field"><label>Game name</label><input id="newGameName" required maxlength="80"></div>
+        <div class="field"><label>Description</label><textarea id="newGameDescription"></textarea></div>
+        <div class="field"><label>Image URL (optional)</label><input id="newGameImage" placeholder="https://..."></div>
+        <button class="btn primary">Add game</button>
+      </form></div>
+      <div class="card" style="margin-top:14px"><h2>Games (${state.games.length})</h2>
+      ${state.games.map(g=>`<div class="post"><strong>${esc(g.name)}</strong><p class="muted small">${esc(g.description||"")}</p>
+      <button class="btn small-btn danger" onclick="adminDeleteGame(${Number(g.id)})">Delete game</button></div>`).join("")||empty("No games added yet.")}</div>`;
+    $("addGameForm").onsubmit=adminAddGame;
+  }else if(state.adminTab==="items"){
+    root.innerHTML=`
+      <div class="card"><h2>Add catalogue item</h2>
+      <form id="addItemForm">
+        <div class="field"><label>Game</label><select id="newItemGame" required><option value="">Select game</option>${state.games.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join("")}</select></div>
+        <div class="field"><label>Item name</label><input id="newItemName" required maxlength="100"></div>
+        <div class="form-grid">
+          <div class="field"><label>Value</label><input id="newItemValue" type="number" min="0" step="any" required></div>
+          <div class="field"><label>Rarity</label><input id="newItemRarity" placeholder="Common, Rare, etc."></div>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label>Demand</label><input id="newItemDemand"></div>
+          <div class="field"><label>Image URL</label><input id="newItemImage" placeholder="https://..."></div>
+        </div>
+        <div class="field"><label>Description</label><textarea id="newItemDescription"></textarea></div>
+        <button class="btn primary">Add item</button>
+      </form></div>
+      <div class="card" style="margin-top:14px"><h2>Catalogue items (${state.items.length})</h2>
+      <div class="table-wrap"><table><thead><tr><th>Item</th><th>Game</th><th>Value</th><th>Action</th></tr></thead><tbody>
+      ${state.items.map(i=>`<tr><td>${esc(i.name)}</td><td>${esc(gameName(i.game_id))}</td><td>${money(i.value)}</td><td><button class="btn small-btn" onclick="adminEditItem(${Number(i.id)})">Edit</button> <button class="btn small-btn danger" onclick="adminDeleteItem(${Number(i.id)})">Delete</button></td></tr>`).join("")}
+      </tbody></table></div></div>`;
+    $("addItemForm").onsubmit=adminAddItem;
+  }else if(state.adminTab==="announcements"){
+    root.innerHTML=`
+      <div class="card"><h2>Publish announcement</h2>
+      <form id="addAnnouncementForm">
+        <div class="field"><label>Title</label><input id="announcementTitle" required maxlength="120"></div>
+        <div class="field"><label>Message</label><textarea id="announcementBody" required maxlength="5000"></textarea></div>
+        <button class="btn primary">Publish</button>
+      </form></div>
+      <div class="card" style="margin-top:14px"><h2>Published announcements</h2>
+      ${state.announcements.map(a=>`<div class="post"><strong>${esc(a.title)}</strong><p>${esc(a.body)}</p><button class="btn small-btn danger" onclick="adminDeleteAnnouncement(${Number(a.id)})">Delete</button></div>`).join("")||empty("No announcements.")}</div>`;
+    $("addAnnouncementForm").onsubmit=adminAddAnnouncement;
+  }else if(state.adminTab==="posts"){
+    root.innerHTML=`<div class="card"><h2>All listings (${state.listings.length})</h2>
+      ${state.listings.map(p=>`<div class="post"><strong>${esc(p.item_name||"Trading post")}</strong>
+      <span class="pill">${esc(p.status)}</span><p class="muted small">${esc(p.description||"")}</p>
+      <button class="btn small-btn danger" onclick="adminDeleteListing(${Number(p.id)})">Remove listing</button></div>`).join("")||empty("No listings.")}</div>`;
+  }else{
+    const {data:apps,error}=await db.from("middleman_applications").select("*").order("created_at",{ascending:false});
+    root.innerHTML=error?empty(error.message):(apps||[]).map(a=>`
+      <div class="post"><strong>${esc(a.display_name)}</strong><span class="pill">${esc(a.status)}</span>
+      <p class="muted small">Roblox: ${esc(a.roblox_username)}</p>
+      <p>${esc(a.experience||"")}</p><p>${esc(a.reason||"")}</p>
+      <div class="btn-row">
+        <button class="btn small-btn success" onclick="adminSetMiddleman(${Number(a.id)},'approved')">Approve</button>
+        <button class="btn small-btn danger" onclick="adminSetMiddleman(${Number(a.id)},'rejected')">Reject</button>
+      </div></div>`).join("")||empty("No applications.");
+  }
+}
+async function adminAddGame(e){
+  e.preventDefault();
+  const {error}=await db.from("games").insert({
+    name:$("newGameName").value.trim(),
+    description:$("newGameDescription").value.trim(),
+    image_url:$("newGameImage").value.trim()||null
+  });
+  if(error)return alert(error.message);
+  await refresh();renderAdmin();
+}
+async function adminDeleteGame(id){
+  if(!confirm("Delete this game? Items linked to it may prevent deletion."))return;
+  const {error}=await db.from("games").delete().eq("id",id);
+  if(error)return alert(error.message);
+  await refresh();renderAdmin();
+}
+async function adminAddItem(e){
+  e.preventDefault();
+  const {error}=await db.from("items").insert({
+    game_id:Number($("newItemGame").value),
+    name:$("newItemName").value.trim(),
+    value:Number($("newItemValue").value),
+    rarity:$("newItemRarity").value.trim()||null,
+    demand:$("newItemDemand").value.trim()||null,
+    image_url:$("newItemImage").value.trim()||null,
+    description:$("newItemDescription").value.trim()||null
+  });
+  if(error)return alert(error.message);
+  await refresh();renderAdmin();
+}
+async function adminEditItem(id){
+  const item=itemById(id);if(!item)return;
+  const name=prompt("Item name:",item.name);if(name===null)return;
+  const value=prompt("Item value:",item.value);if(value===null)return;
+  if(!name.trim()||!Number.isFinite(Number(value))||Number(value)<0)return alert("Enter a valid name and value.");
+  const {error}=await db.from("items").update({name:name.trim(),value:Number(value)}).eq("id",id);
+  if(error)return alert(error.message);
+  await refresh();renderAdmin();
+}
+async function adminDeleteItem(id){
+  if(!confirm("Delete this catalogue item?"))return;
+  const {error}=await db.from("items").delete().eq("id",id);
+  if(error)return alert(error.message);
+  await refresh();renderAdmin();
+}
+async function adminAddAnnouncement(e){
+  e.preventDefault();
+  const {error}=await db.from("announcements").insert({
+    title:$("announcementTitle").value.trim(),
+    body:$("announcementBody").value.trim(),
+    author_id:state.user.id
+  });
+  if(error)return alert(error.message);
+  await refresh();renderAdmin();
+}
+async function adminDeleteAnnouncement(id){
+  if(!confirm("Delete this announcement?"))return;
+  const {error}=await db.from("announcements").delete().eq("id",id);
+  if(error)return alert(error.message);
+  await refresh();renderAdmin();
+}
+async function adminDeleteListing(id){
+  if(!confirm("Remove this listing?"))return;
+  const {error}=await db.from("listings").delete().eq("id",id);
+  if(error)return alert(error.message);
+  await refresh();renderAdmin();
+}
+async function adminSetMiddleman(id,status){
+  const {error}=await db.from("middleman_applications").update({status}).eq("id",id);
+  if(error)return alert(error.message);
+  renderAdmin();
+    }
+  
+      function authMessage(text,type="error"){
+  message($("authMessage"),text,type);
+}
+function showAuthForm(which){
+  $("loginForm").classList.toggle("hidden",which!=="login");
+  $("signupForm").classList.toggle("hidden",which!=="signup");
+  authMessage("");
+}
+async function login(){
+  const email=$("loginEmail").value.trim();
+  const password=$("loginPassword").value;
+  if(!email||!password)return authMessage("Enter your email and password.");
+  $("loginBtn").disabled=true;
+  $("loginBtn").textContent="Logging in...";
+  const {error}=await db.auth.signInWithPassword({email,password});
+  $("loginBtn").disabled=false;
+  $("loginBtn").textContent="Log in";
+  if(error)authMessage(error.message);
+}
+async function signup(){
+  const username=$("signupUsername").value.trim();
+  const email=$("signupEmail").value.trim();
+  const password=$("signupPassword").value;
+  if(!username||!email||password.length<6)
+    return authMessage("Enter a username, valid email and password of at least 6 characters.");
+  $("signupBtn").disabled=true;
+  $("signupBtn").textContent="Creating account...";
+  const {data,error}=await db.auth.signUp({
+    email,password,options:{data:{username}}
+  });
+  $("signupBtn").disabled=false;
+  $("signupBtn").textContent="Create account";
+  if(error)return authMessage(error.message);
+  if(data.session){
+    authMessage("Account created. Loading your account...","success");
+  }else{
+    authMessage("Account created. Check your email for a confirmation link, then log in.","success");
+    showAuthForm("login");
+  }
+}
+async function startSession(session){
+  if(!session?.user){
+    state.user=null;
+    state.profile=null;
+    state.isAdmin=false;
+    $("app").classList.add("hidden");
+    $("authScreen").classList.remove("hidden");
+    return;
+  }
+  state.user=session.user;
+  try{
+    state.profile=await ensureProfile(session.user);
+    state.isAdmin=await getAdminStatus(session.user.id);
+    await loadAll();
+  }catch(error){
+    console.error(error);
+    authMessage("Could not load your account: "+error.message);
+  }
+}
+
+document.addEventListener("click",e=>{
+  const nav=e.target.closest("[data-page]");
+  if(nav)showPage(nav.dataset.page);
+  const go=e.target.closest("[data-go]");
+  if(go)showPage(go.dataset.go);
+  const tab=e.target.closest("[data-admin-tab]");
+  if(tab){
+    state.adminTab=tab.dataset.adminTab;
+    renderAdmin();
+  }
+});
+$("showSignup").onclick=e=>{
+  e.preventDefault();
+  showAuthForm("signup");
+};
+$("showLogin").onclick=e=>{
+  e.preventDefault();
+  showAuthForm("login");
+};
+$("loginBtn").onclick=login;
+$("signupBtn").onclick=signup;
+$("logoutBtn").onclick=async()=>{
+  const {error}=await db.auth.signOut();
+  if(error)alert(error.message);
+};
+$("newTradeBtn").onclick=()=>openPostForm(null,false);
+$("newCrossBtn").onclick=()=>openPostForm(null,true);
+$("applyMiddlemanBtn").onclick=openMiddlemanApplication;
+$("saveProfileBtn").onclick=saveProfile;
+$("notificationsBtn").onclick=showNotifications;
+
+$("itemSearch").oninput=renderValues;
+$("gameFilter").onchange=renderValues;
+$("rarityFilter").onchange=renderValues;
+$("itemSort").onchange=renderValues;
+
+$("tradeSearch").oninput=()=>renderPosts("trading");
+$("tradeGameFilter").onchange=()=>renderPosts("trading");
+$("tradeStatusFilter").onchange=()=>renderPosts("trading");
+$("crossSearch").oninput=()=>renderPosts("cross");
+
+$("calcOfferSearch").oninput=renderCalculator;
+$("calcWantSearch").oninput=renderCalculator;
+$("clearCalculator").onclick=()=>{
+  state.offerIds=[];
+  state.wantIds=[];
+  renderCalculator();
+};
+
+document.addEventListener("change",e=>{
+  if(e.target.matches("[data-calc]")){
+    const side=e.target.dataset.calc;
+    const list=side==="offer"?state.offerIds:state.wantIds;
+    if(e.target.checked){
+      if(!list.includes(e.target.value))list.push(e.target.value);
+    }else{
+      const index=list.indexOf(e.target.value);
+      if(index>=0)list.splice(index,1);
+    }
+    renderCalculator();
+  }
+});
+
+// Restore the current session after page refresh.
+// Defer auth-state work to avoid Supabase auth-lock deadlocks.
+db.auth.onAuthStateChange((event,session)=>{
+  setTimeout(()=>startSession(session),0);
+});
+
+db.auth.getSession().then(({data,error})=>{
+  if(error){
+    authMessage(error.message);
+    return;
+  }
+  startSession(data.session);
+}).catch(error=>{
+  authMessage(error.message||"Unable to check your login session.");
+});
+</script>
+</body>
+</html>            
