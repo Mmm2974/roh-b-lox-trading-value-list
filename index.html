@@ -2040,6 +2040,7 @@ $("saveAnn").onclick = async () => {
 
   const title = $("annTitle").value.trim();
   const body = $("annBody").value.trim();
+  await loadAnnouncements();
 
   if (!title) return toast("Title required");
 
@@ -2066,6 +2067,222 @@ window.deleteAnn = async id => {
 
   await loadAdminExtras();
 };
+
+  
+/* ==========================================
+   ROHBLOX REPAIR - PART 1
+   Independent profile loading + announcements
+========================================== */
+
+/* Profiles are not connected to listings by a
+   foreign key, so never use profiles(username)
+   in the listings query. */
+
+async function loadListings() {
+  try {
+    const { data, error } = await db
+      .from("listings")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(100);
+
+    if (error) throw error;
+
+    const rows = data || [];
+    const userIds = [...new Set(
+      rows.map(row => row.user_id).filter(Boolean)
+    )];
+
+    let profileMap = {};
+
+    if (userIds.length) {
+      const { data: profileRows, error: profileError } =
+        await db
+          .from("profiles")
+          .select("id, username, roblox_username, avatar_url")
+          .in("id", userIds);
+
+      if (profileError) {
+        console.error("Profile lookup:", profileError.message);
+      } else {
+        (profileRows || []).forEach(profile => {
+          profileMap[profile.id] = profile;
+        });
+      }
+    }
+
+    listings = rows.map(row => ({
+      ...row,
+      profiles: profileMap[row.user_id] || null
+    }));
+
+    const regular = listings.filter(
+      row => row.type !== "cross"
+    );
+
+    const cross = listings.filter(
+      row => row.type === "cross"
+    );
+
+    $("statListings").textContent = regular.length;
+    $("statCross").textContent = cross.length;
+
+    renderHomeFeeds();
+    renderMarket();
+    renderCross();
+
+    if (user && $("page-profile").classList.contains("active")) {
+      await loadProfileView();
+    }
+
+    if (admin && $("page-admin").classList.contains("active")) {
+      $("adminListingsBox").innerHTML =
+        listings.slice(0, 30).map(row => postCard(row, true)).join("") ||
+        `<div class="empty">No listings yet.</div>`;
+    }
+
+  } catch (error) {
+    console.error("Listings loading failed:", error);
+    toast("Could not load listings: " + safeError(error));
+  }
+}
+
+
+/* Public announcement loader.
+   This must work even when the visitor
+   is not an administrator. */
+
+async function loadAnnouncements() {
+  const homeBox = $("homeAnnouncements");
+
+  if (!homeBox) return;
+
+  homeBox.innerHTML =
+    `<div class="empty">Loading announcements...</div>`;
+
+  try {
+    const { data, error } = await db
+      .from("announcements")
+      .select("id, title, body, created_at")
+      .order("created_at", { ascending: false })
+      .limit(10);
+
+    if (error) throw error;
+
+    if (!data || !data.length) {
+      homeBox.innerHTML =
+        `<div class="empty">
+          <h3>No announcements yet</h3>
+          <p>Updates from the administrators will appear here.</p>
+        </div>`;
+      return;
+    }
+
+    homeBox.innerHTML = data.map(item => `
+      <article class="card announcement-card">
+        <div class="announcement-heading">
+          <strong>${esc(item.title || "Announcement")}</strong>
+          <span class="dim">
+            ${item.created_at
+              ? new Date(item.created_at).toLocaleDateString()
+              : ""}
+          </span>
+        </div>
+        <p class="muted announcement-body">
+          ${esc(item.body || "")}
+        </p>
+      </article>
+    `).join("");
+
+  } catch (error) {
+    console.error("Public announcements:", error);
+    homeBox.innerHTML =
+      `<div class="empty">
+        <h3>Announcements unavailable</h3>
+        <p>${esc(safeError(error))}</p>
+      </div>`;
+  }
+}
+
+
+/* Refresh announcements after the admin
+   publishes or deletes one. */
+
+const originalDeleteAnn = window.deleteAnn;
+
+window.deleteAnn = async function(id) {
+  if (!admin) {
+    return toast("Administrator access required");
+  }
+
+  if (!confirm("Delete announcement?")) return;
+
+  const { error } = await db
+    .from("announcements")
+    .delete()
+    .eq("id", id);
+
+  if (error) return toast(safeError(error));
+
+  toast("Announcement deleted");
+
+  await loadAnnouncements();
+
+  if (typeof loadAdminExtras === "function") {
+    await loadAdminExtras();
+  }
+};
+
+
+/* Simple announcement styling */
+
+const repairStyles = document.createElement("style");
+
+repairStyles.textContent = `
+  .announcement-card {
+    margin-bottom: 10px;
+    padding: 16px;
+    border-radius: 12px;
+  }
+
+  .announcement-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .announcement-body {
+    margin-top: 8px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .list-post {
+    overflow-wrap: anywhere;
+  }
+
+  .list-post .top-row {
+    flex-wrap: wrap;
+  }
+
+  @media(max-width: 600px) {
+    .announcement-card {
+      padding: 13px;
+    }
+  }
+`;
+
+document.head.appendChild(repairStyles);
+
+
+/* Load announcements for visitors and
+   signed-in users, not just admins. */
+
+loadAnnouncements();
+  
 
 /* Auth state: defer database work until after the auth callback completes. */
 db.auth.onAuthStateChange((event, session) => {
