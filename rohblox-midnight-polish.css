@@ -1,0 +1,102 @@
+/* ROHBLOX 2026 polish layer — midnight violet, accessible motion, mobile touch */
+:root[data-rb-theme="dark"] {
+  color-scheme: dark;
+  --bg: #090715;
+  --surface: #120f22;
+  --surface-soft: #1b1630;
+  --line: #332947;
+  --line-strong: #51406d;
+  --text: #f5f0ff;
+  --muted: #b7accb;
+  --navy: #0c0818;
+  --blue: #a78bfa;
+  --blue-dark: #8b5cf6;
+  --violet: #b49aff;
+  --violet-dark: #8b5cf6;
+  --teal: #4dd8c7;
+  --amber: #f6bd63;
+  --green: #34d399;
+  --red: #fb7185;
+  --soft-blue: #211938;
+  --soft-violet: #281d43;
+  --soft-teal: #112d30;
+  --soft-amber: #34250f;
+  --shadow: 0 12px 34px rgba(0, 0, 0, .28);
+  --shadow-lg: 0 28px 76px rgba(0, 0, 0, .48);
+}
+:root[data-rb-theme="dark"] body {
+  background:
+    radial-gradient(ellipse at 10% -8%, rgba(139, 92, 246, .20), transparent 42%),
+    radial-gradient(ellipse at 95% 10%, rgba(109, 40, 217, .15), transparent 36%),
+    var(--bg);
+}
+:root[data-rb-theme="dark"] .auth-wrap {
+  background:
+    radial-gradient(circle at 15% 12%, rgba(139, 92, 246, .22), transparent 38%),
+    radial-gradient(circle at 88% 88%, rgba(109, 40, 217, .18), transparent 34%),
+    var(--bg);
+}
+:root[data-rb-theme="dark"] .auth-card {
+  border-color: rgba(167, 139, 250, .24);
+  box-shadow: 0 28px 90px rgba(0, 0, 0, .48), 0 0 44px rgba(139, 92, 246, .10);
+}
+:root[data-rb-theme="dark"] .btn.primary {
+  background: linear-gradient(135deg, #9b79f2, #6d3bd1);
+  color: #fff;
+  box-shadow: 0 8px 22px rgba(109, 59, 209, .23);
+}
+:root[data-rb-theme="dark"] .btn.primary:hover:not(:disabled) {
+  filter: brightness(1.12);
+  box-shadow: 0 10px 26px rgba(139, 92, 246, .32);
+}
+:root[data-rb-theme="dark"] .nav-btn.active {
+  background: linear-gradient(100deg, rgba(139, 92, 246, .20), rgba(139, 92, 246, .07));
+  color: #d9c8ff;
+  border-left-color: #a78bfa;
+}
+:root[data-rb-theme="dark"] input,
+:root[data-rb-theme="dark"] textarea,
+:root[data-rb-theme="dark"] select {
+  background-color: #100d1f;
+  border-color: #3b3151;
+  color: var(--text);
+}
+:root[data-rb-theme="dark"] input::placeholder,
+:root[data-rb-theme="dark"] textarea::placeholder { color: #897e9f; }
+:focus-visible { outline-color: rgba(167, 139, 250, .58); }
+.panel, .item-card, .game-card, .listing-card, .post-card, .stat-card,
+.rb-event-card, .rb-my-event, .rb-achievement, .auth-card {
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.panel:hover, .item-card:hover, .game-card:hover, .listing-card:hover,
+.post-card:hover, .rb-event-card:hover, .rb-my-event:hover {
+  border-color: color-mix(in srgb, var(--violet) 42%, var(--line));
+  box-shadow: var(--shadow);
+}
+.btn, .nav-btn, .rb-topnav-btn {
+  transition: color .18s ease, background-color .18s ease, border-color .18s ease,
+    box-shadow .18s ease, transform .18s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:active:not(:disabled) { transform: translateY(1px) scale(.99); }
+.page.active .panel, .page.active .stats-grid > *, .page.active .content-grid > * {
+  animation: rbFadeLift .28s ease both;
+}
+@keyframes rbFadeLift {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+#toastRoot .toast { animation: rbToastIn .22s ease both; }
+@keyframes rbToastIn {
+  from { opacity: 0; transform: translateX(9px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@media (max-width: 650px) {
+  .btn, .nav-btn, .rb-topnav-btn { min-height: 40px; }
+  .auth-wrap { padding: 14px; }
+  .auth-card { border-radius: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page.active .panel, .page.active .stats-grid > *, .page.active .content-grid > *,
+  #toastRoot .toast { animation: none !important; }
+}
