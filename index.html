@@ -1778,7 +1778,7 @@ $("signupForm")?.addEventListener("submit", async event => {
       email,
       password,
       options: {
-        emailRedirectTo: window.location.origin,
+        emailRedirectTo: getAuthRedirectUrl(),
         data: {
           username
         }
@@ -1822,8 +1822,8 @@ $("forgotForm")?.addEventListener("submit", async event => {
 
   try {
     const { error } = await db.auth.resetPasswordForEmail(email, {
-      redirectTo: window.location.origin
-    });
+  redirectTo: getAuthRedirectUrl()
+});
 
     if (error) throw error;
 
