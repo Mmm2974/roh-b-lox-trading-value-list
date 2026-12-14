@@ -1,0 +1,4186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#100c1d">
+  <title>ROHBLOX — Trade Smarter</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #100c1d;
+      --bg-soft: #171127;
+      --surface: #1d1730;
+      --surface-2: #261e3c;
+      --surface-3: #302548;
+      --line: #3b3154;
+      --text: #f5f0ff;
+      --muted: #a99cbe;
+      --purple: #9b70ff;
+      --purple-2: #7544df;
+      --pink: #e879f9;
+      --cyan: #57d6e8;
+      --green: #54d6a0;
+      --yellow: #f4c66a;
+      --red: #ff7185;
+      --radius: 18px;
+      --shadow: 0 16px 42px rgba(0, 0, 0, .24);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 10% 0%, rgba(117, 68, 223, .16), transparent 36%),
+        radial-gradient(ellipse at 100% 20%, rgba(232, 121, 249, .08), transparent 32%),
+        var(--bg);
+      color: var(--text);
+      font: 14px/1.55 "DM Sans", sans-serif;
+    }
+
+    button, input, textarea, select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: .55;
+      cursor: not-allowed;
+    }
+
+    a {
+      color: var(--purple);
+      text-decoration: none;
+    }
+
+    a:hover {
+      color: var(--pink);
+    }
+
+    img {
+      max-width: 100%;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .small {
+      font-size: 12px;
+    }
+
+    .full {
+      width: 100%;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      color: var(--text);
+      font: 700 23px/1 "Space Grotesk", sans-serif;
+      letter-spacing: -1.2px;
+      text-decoration: none;
+    }
+
+    .brand span {
+      color: var(--purple);
+    }
+
+    .brand-mark {
+      display: inline-grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      margin-right: 8px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--purple-2), var(--pink));
+      color: white;
+      font-weight: 800;
+      box-shadow: 0 6px 20px rgba(155, 112, 255, .26);
+    }
+
+    .btn {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 9px 14px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 700;
+      transition: .18s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--purple);
+      background: var(--surface-3);
+      transform: translateY(-1px);
+    }
+
+    .btn.primary {
+      border-color: transparent;
+      background: linear-gradient(120deg, var(--purple-2), #a34de0);
+      color: white;
+      box-shadow: 0 8px 22px rgba(117, 68, 223, .25);
+    }
+
+    .btn.primary:hover {
+      filter: brightness(1.12);
+    }
+
+    .btn.danger {
+      color: var(--red);
+    }
+
+    .btn.ghost {
+      border-color: transparent;
+      background: transparent;
+    }
+
+    .btn.small-btn {
+      min-height: 32px;
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      min-height: 43px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      outline: none;
+      background: #151024;
+      color: var(--text);
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--purple);
+      box-shadow: 0 0 0 3px rgba(155, 112, 255, .14);
+    }
+
+    textarea {
+      min-height: 105px;
+      resize: vertical;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 14px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    label input, label textarea, label select {
+      margin-top: 7px;
+    }
+
+    .notice {
+      padding: 11px 13px;
+      margin: 10px 0;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: var(--surface-2);
+      color: var(--muted);
+      overflow-wrap: anywhere;
+    }
+
+    .notice.error {
+      border-color: rgba(255, 113, 133, .38);
+      color: var(--red);
+    }
+
+    .notice.success {
+      border-color: rgba(84, 214, 160, .35);
+      color: var(--green);
+    }
+
+    .auth-wrap {
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+      padding: 22px;
+      background:
+        radial-gradient(circle at 12% 15%, rgba(155, 112, 255, .2), transparent 34%),
+        radial-gradient(circle at 88% 85%, rgba(232, 121, 249, .12), transparent 35%);
+    }
+
+    .auth-card {
+      width: min(440px, 100%);
+      padding: 32px;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: rgba(29, 23, 48, .94);
+      box-shadow: var(--shadow);
+      animation: riseIn .35s ease both;
+    }
+
+    .auth-card .brand {
+      margin-bottom: 8px;
+      font-size: 29px;
+    }
+
+    .auth-card h1 {
+      margin: 25px 0 7px;
+      font: 700 25px "Space Grotesk", sans-serif;
+    }
+
+    .auth-card > p {
+      margin: 0 0 22px;
+      color: var(--muted);
+    }
+
+    .auth-links {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 17px;
+      font-size: 12px;
+    }
+
+    .auth-foot {
+      margin-top: 18px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    @keyframes riseIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    #toastRoot {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 200;
+      display: grid;
+      gap: 8px;
+      width: min(360px, calc(100vw - 32px));
+    }
+
+    .toast {
+      padding: 12px 15px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: var(--surface-2);
+      box-shadow: var(--shadow);
+      animation: riseIn .2s ease both;
+    }
+
+    .toast.error { border-color: var(--red); }
+    .toast.success { border-color: var(--green); }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      height: 68px;
+      padding: 0 22px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(16, 12, 29, .88);
+      backdrop-filter: blur(18px);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-left: auto;
+    }
+
+    .top-user {
+      max-width: 150px;
+      overflow: hidden;
+      color: var(--muted);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .role-chip, .count-pill {
+      padding: 4px 9px;
+      border: 1px solid rgba(155, 112, 255, .28);
+      border-radius: 99px;
+      background: rgba(155, 112, 255, .12);
+      color: #c8b2ff;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .shell {
+      display: flex;
+      min-height: calc(100vh - 68px);
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 68px;
+      flex: 0 0 245px;
+      width: 245px;
+      height: calc(100vh - 68px);
+      padding: 18px 13px;
+      overflow-y: auto;
+      border-right: 1px solid var(--line);
+      background: rgba(23, 17, 39, .92);
+    }
+
+    .nav-group {
+      margin-bottom: 18px;
+    }
+
+    .nav-label {
+      display: block;
+      padding: 8px 11px;
+      color: #827596;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 12px;
+      margin: 3px 0;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      text-align: left;
+      font-weight: 650;
+      transition: .16s ease;
+    }
+
+    .nav-btn:hover {
+      background: rgba(155, 112, 255, .1);
+      color: var(--text);
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(110deg, rgba(117, 68, 223, .28), rgba(232, 121, 249, .1));
+      color: white;
+      box-shadow: inset 3px 0 var(--purple);
+    }
+
+    .nav-icon {
+      display: inline-grid;
+      place-items: center;
+      width: 23px;
+      font-size: 16px;
+    }
+
+    .main {
+      flex: 1;
+      width: 100%;
+      min-width: 0;
+      max-width: 1600px;
+      padding: 28px;
+      margin: 0 auto;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+      animation: riseIn .2s ease both;
+    }
+
+    .page-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-bottom: 22px;
+    }
+
+    .eyebrow {
+      margin: 0 0 6px;
+      color: var(--pink);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.7px;
+    }
+
+    .page-head h1 {
+      margin: 0 0 5px;
+      font: 700 clamp(25px, 4vw, 34px) "Space Grotesk", sans-serif;
+      letter-spacing: -1px;
+    }
+
+    .page-head p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .card {
+      min-width: 0;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(145deg, rgba(38, 30, 60, .96), rgba(29, 23, 48, .96));
+      box-shadow: var(--shadow);
+    }
+
+    .card h2, .card h3 {
+      margin: 0 0 13px;
+      font-family: "Space Grotesk", sans-serif;
+    }
+
+    .card-grid {
+      display: grid;
+      gap: 15px;
+    }
+
+    .two-col {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 13px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      padding: 17px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: var(--surface);
+    }
+
+    .stat-card span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .stat-card strong {
+      display: block;
+      margin-top: 5px;
+      font: 700 26px "Space Grotesk", sans-serif;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+      padding: 12px;
+      margin-bottom: 15px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--surface);
+    }
+
+    .toolbar input {
+      flex: 1;
+      min-width: 160px;
+    }
+
+    .empty {
+      padding: 30px 16px;
+      border: 1px dashed var(--line);
+      border-radius: 13px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .section-gap {
+      margin-top: 18px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 9px;
+      border-radius: 99px;
+      background: rgba(155, 112, 255, .14);
+      color: #c9b5ff;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .list-row:last-child {
+      border-bottom: 0;
+    }
+
+    @media (max-width: 900px) {
+      .sidebar {
+        position: fixed;
+        left: -270px;
+        top: 68px;
+        z-index: 80;
+        transition: left .22s ease;
+        box-shadow: var(--shadow);
+      }
+
+      .sidebar.open {
+        left: 0;
+      }
+
+      .main {
+        padding: 20px 16px 45px;
+      }
+
+      .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 600px) {
+      .topbar {
+        padding: 0 12px;
+        gap: 10px;
+      }
+
+      .topbar .brand {
+        font-size: 20px;
+      }
+
+      .top-actions {
+        gap: 5px;
+      }
+
+      .top-user, .role-chip {
+        display: none;
+      }
+
+      .top-actions .btn {
+        min-height: 35px;
+        padding: 7px 9px;
+        font-size: 11px;
+      }
+
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+
+      .auth-card {
+        padding: 24px 19px;
+      }
+
+      .page-head {
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="toastRoot" aria-live="polite"></div>
+
+  <!-- LOGIN / SIGNUP / PASSWORD RECOVERY -->
+  <section id="authScreen" class="auth-wrap">
+    <div class="auth-card">
+      <a class="brand" href="#">
+        <span class="brand-mark">R</span>
+        ROH<span>BLOX</span>
+      </a>
+      <p class="muted">Trade smarter. Know your values. Connect.</p>
+      <div id="authMessage"></div>
+
+      <form id="loginForm">
+        <h1>Welcome back</h1>
+        <p class="muted">Log in to access your ROHBLOX account.</p>
+        <label>
+          Email address
+          <input id="loginEmail" type="email" autocomplete="email"
+                 placeholder="you@example.com" required>
+        </label>
+        <label>
+          Password
+          <input id="loginPassword" type="password"
+                 autocomplete="current-password" placeholder="Your password" required>
+        </label>
+        <button class="btn primary full" type="submit">Log in</button>
+        <div class="auth-links">
+          <a href="#" id="forgotPassword">Forgot password?</a>
+          <span>New? <a href="#" id="showSignup">Create account</a></span>
+        </div>
+      </form>
+
+      <form id="signupForm" class="hidden">
+        <h1>Create account</h1>
+        <p class="muted">Join the ROHBLOX trading community.</p>
+        <label>
+          Username
+          <input id="signupUsername" maxlength="24" minlength="3"
+                 autocomplete="username" placeholder="Choose a username" required>
+        </label>
+        <label>
+          Email address
+          <input id="signupEmail" type="email" autocomplete="email"
+                 placeholder="you@example.com" required>
+        </label>
+        <label>
+          Password
+          <input id="signupPassword" type="password" minlength="8"
+                 autocomplete="new-password" placeholder="At least 8 characters" required>
+        </label>
+        <label>
+          Confirm password
+          <input id="signupConfirm" type="password" minlength="8"
+                 autocomplete="new-password" placeholder="Enter password again" required>
+        </label>
+        <button class="btn primary full" type="submit">Create account</button>
+        <p class="auth-foot">Already registered? <a href="#" id="showLogin">Log in</a></p>
+      </form>
+
+      <form id="forgotForm" class="hidden">
+        <h1>Reset password</h1>
+        <p class="muted">Enter your account email to request a reset link.</p>
+        <label>
+          Email address
+          <input id="forgotEmail" type="email" autocomplete="email"
+                 placeholder="you@example.com" required>
+        </label>
+        <button class="btn primary full" type="submit">Send reset email</button>
+        <p class="auth-foot"><a href="#" id="backToLogin">Back to login</a></p>
+      </form>
+
+      <form id="newPasswordForm" class="hidden">
+        <h1>Choose a new password</h1>
+        <p class="muted">Set a new password for your ROHBLOX account.</p>
+        <label>
+          New password
+          <input id="newPassword" type="password" minlength="8"
+                 autocomplete="new-password" required>
+        </label>
+        <label>
+          Confirm new password
+          <input id="newPasswordConfirm" type="password" minlength="8"
+                 autocomplete="new-password" required>
+        </label>
+        <button class="btn primary full" type="submit">Update password</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- MAIN APPLICATION -->
+  <div id="app" class="hidden">
+    <header class="topbar">
+      <button class="btn ghost" id="menuToggle" type="button" aria-label="Open menu">☰</button>
+      <a class="brand" href="#" data-view="home">ROH<span>BLOX</span></a>
+      <div class="top-actions">
+        <span id="topUsername" class="top-user"></span>
+        <span id="topRole" class="role-chip">Member</span>
+        <button class="btn ghost" data-view="notifications">
+          🔔 <span id="notificationCount" class="count-pill">0</span>
+        </button>
+        <button class="btn" id="logoutBtn" type="button">Log out</button>
+      </div>
+    </header>
+
+    <div class="shell">
+      <aside class="sidebar" id="sidebar">
+        <div class="nav-group">
+          <span class="nav-label">OVERVIEW</span>
+          <button class="nav-btn active" data-view="home"><span class="nav-icon">⌂</span> Overview</button>
+          <button class="nav-btn" data-view="values"><span class="nav-icon">◈</span> Value List</button>
+          <button class="nav-btn" data-view="calculator"><span class="nav-icon">⇄</span> Value Calculator</button>
+        </div>
+
+        <div class="nav-group">
+          <span class="nav-label">MARKETPLACE</span>
+          <button class="nav-btn" data-view="trading"><span class="nav-icon">◫</span> Trading Posts</button>
+          <button class="nav-btn" data-view="cross"><span class="nav-icon">⇆</span> Cross-Trading</button>
+          <button class="nav-btn" data-view="offers"><span class="nav-icon">✉</span> My Offers</button>
+          <button class="nav-btn" data-view="journal"><span class="nav-icon">▤</span> Trade Journal</button>
+          <button class="nav-btn" data-view="favorites"><span class="nav-icon">☆</span> Watchlist</button>
+        </div>
+
+        <div class="nav-group">
+          <span class="nav-label">COMMUNITY</span>
+          <button class="nav-btn" data-view="chats"><span class="nav-icon">◌</span> Community Chat</button>
+          <button class="nav-btn" data-view="messages"><span class="nav-icon">✉</span> Private Messages</button>
+          <button class="nav-btn" data-view="forum"><span class="nav-icon">▤</span> Forum</button>
+          <button class="nav-btn" data-view="middlemen"><span class="nav-icon">♧</span> Middlemen</button>
+          <button class="nav-btn" data-view="giveaways"><span class="nav-icon">🎁</span> Giveaways</button>
+          <button class="nav-btn" data-view="events"><span class="nav-icon">▦</span> Events</button>
+          <button class="nav-btn" data-view="announcements"><span class="nav-icon">◉</span> Announcements</button>
+        </div>
+
+        <div class="nav-group">
+          <span class="nav-label">YOUR ACCOUNT</span>
+          <button class="nav-btn" data-view="profile"><span class="nav-icon">◎</span> My Profile</button>
+          <button class="nav-btn" data-view="settings"><span class="nav-icon">⚙</span> Settings</button>
+          <button class="nav-btn" data-view="support"><span class="nav-icon">?</span> Support Center</button>
+        </div>
+
+        <div class="nav-group hidden" id="staffNav">
+          <span class="nav-label">STAFF TOOLS</span>
+          <button class="nav-btn" data-view="admin"><span class="nav-icon">♜</span> Admin Panel</button>
+        </div>
+      </aside>
+
+      <main class="main" id="mainContent">
+        <!-- OVERVIEW -->
+        <section class="page active" id="page-home">
+          <div class="page-head">
+            <div>
+              <p class="eyebrow">YOUR TRADING HUB</p>
+              <h1>Welcome to ROHBLOX</h1>
+              <p>Your trading activity and community, all in one place.</p>
+            </div>
+            <button class="btn primary" data-view="trading">＋ Create Listing</button>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <span>My Listings</span>
+              <strong id="statListings">—</strong>
+            </div>
+            <div class="stat-card">
+              <span>Active Offers</span>
+              <strong id="statOffers">—</strong>
+            </div>
+            <div class="stat-card">
+              <span>Completed Trades</span>
+              <strong id="statTrades">—</strong>
+            </div>
+            <div class="stat-card">
+              <span>Reputation</span>
+              <strong id="statReputation">—</strong>
+            </div>
+          </div>
+
+          <div class="card-grid two-col">
+            <div class="card">
+              <p class="eyebrow">MARKETPLACE</p>
+              <h2>Discover Trades</h2>
+              <p class="muted">Explore community listings and find your next trade.</p>
+              <button class="btn primary" data-view="trading">Browse Listings</button>
+            </div>
+            <div class="card">
+              <p class="eyebrow">VALUE CHECK</p>
+              <h2>Know Your Values</h2>
+              <p class="muted">Compare items and estimate trade differences.</p>
+              <button class="btn" data-view="calculator">Open Calculator</button>
+            </div>
+            <div class="card">
+              <p class="eyebrow">COMMUNITY</p>
+              <h2>Meet Traders</h2>
+              <p class="muted">Connect with other members and check trusted profiles.</p>
+              <button class="btn" data-view="middlemen">Explore Members</button>
+            </div>
+            <div class="card">
+              <p class="eyebrow">YOUR ACCOUNT</p>
+              <h2>Complete Your Profile</h2>
+              <p class="muted">Manage your account and Roblox verification.</p>
+              <button class="btn" data-view="profile">View Profile</button>
+            </div>
+          </div>
+
+          <div class="card section-gap">
+            <h2>Recent Activity</h2>
+            <div id="homeActivity" class="empty">
+              Your recent account activity will appear here.
+            </div>
+          </div>
+        </section>
+
+        <!-- VALUE LIST -->
+        <section class="page" id="page-values">
+          <div class="page-head">
+            <div>
+              <p class="eyebrow">VALUE DATABASE</p>
+              <h1>Value List</h1>
+              <p>Search and explore available item values.</p>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <input id="valueSearch" type="search" placeholder="Search item name...">
+            <select id="valueGameFilter">
+              <option value="">All games</option>
+            </select>
+            <select id="valueSort">
+              <option value="name">Name: A–Z</option>
+              <option value="value-desc">Value: Highest</option>
+              <option value="value-asc">Value: Lowest</option>
+            </select>
+          </div>
+
+          <div id="valueResults" class="card">
+            <div class="empty">Loading real catalogue data from Supabase…</div>
+          </div>
+        </section>
+
+        <!-- VALUE CALCULATOR -->
+        <section class="page" id="page-calculator">
+          <div class="page-head">
+            <div>
+              <p class="eyebrow">TRADE ANALYSIS</p>
+              <h1>Value Calculator</h1>
+              <p>Compare the values of two sides of a trade.</p>
+            </div>
+          </div>
+
+          <div class="card-grid two-col">
+            <div class="card">
+              <h2>Your Offer</h2>
+              <label>Item name
+                <input id="calcYourItem" placeholder="Enter item name">
+              </label>
+              <label>Item value
+                <input id="calcYourValue" type="number" min="0" step="any" placeholder="0">
+              </label>
+              <button class="btn" id="calcAddYour" type="button">Add Item</button>
+              <div id="calcYourItems" class="section-gap"></div>
+              <h3>Total: <span id="calcYourTotal">0</span></h3>
+            </div>
+
+            <div class="card">
+              <h2>Their Offer</h2>
+              <label>Item name
+                <input id="calcTheirItem" placeholder="Enter item name">
+              </label>
+              <label>Item value
+                <input id="calcTheirValue" type="number" min="0" step="any" placeholder="0">
+              </label>
+              <button class="btn" id="calcAddTheir" type="button">Add Item</button>
+              <div id="calcTheirItems" class="section-gap"></div>
+              <h3>Total: <span id="calcTheirTotal">0</span></h3>
+            </div>
+          </div>
+
+          <div class="card section-gap">
+            <h2>Trade Difference</h2>
+            <p id="calcDifference">Add items on both sides to compare.</p>
+            <p class="muted small">
+              Values are estimates from the catalogue and are not guarantees of market price.
+            </p>
+          </div>
+        </section>
+
+        <!-- MARKETPLACE / TRADING POSTS -->
+        <section class="page" id="page-trading">
+          <div class="page-head">
+            <div>
+              <p class="eyebrow">COMMUNITY MARKETPLACE</p>
+              <h1>Trading Posts</h1>
+              <p>Browse active listings or publish your own.</p>
+            </div>
+            <button class="btn primary" id="openListingForm">＋ New Listing</button>
+          </div>
+
+          <div id="listingFormCard" class="card section-gap hidden">
+            <h2>Create Listing</h2>
+            <form id="listingForm">
+              <label>Game
+                <select id="listingGame" required>
+                  <option value="">Choose a game</option>
+                </select>
+              </label>
+              <label>Item name
+                <input id="listingItem" maxlength="100" required placeholder="Item you're trading">
+              </label>
+              <label>Listing type
+                <select id="listingType" required>
+                  <option value="looking">Looking For</option>
+                  <option value="offering">Offering</option>
+                </select>
+              </label>
+              <label>Description
+                <textarea id="listingDescription" maxlength="1500" placeholder="Describe your offer or what you want"></textarea>
+              </label>
+              <label>Value (optional)
+                <input id="listingValue" type="number" min="0" step="any">
+              </label>
+              <div class="btn-row">
+                <button class="btn primary" type="submit">Publish Listing</button>
+                <button class="btn" type="button" id="cancelListing">Cancel</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="toolbar section-gap">
+            <input id="listingSearch" type="search" placeholder="Search listings...">
+            <select id="listingGameFilter">
+              <option value="">All games</option>
+            </select>
+            <select id="listingTypeFilter">
+              <option value="">All listing types</option>
+              <option value="offering">Offering</option>
+              <option value="looking">Looking For</option>
+            </select>
+            <button class="btn" id="refreshListings" type="button">↻ Refresh</button>
+          </div>
+
+          <div id="listingResults" class="card-grid">
+            <div class="card empty">Loading live listings…</div>
+          </div>
+        </section>
+<section class="page" id="page-cross">
+  <div class="page-heading">
+    <div>
+      <h1>Cross Trading</h1>
+      <p>Explore cross-trade listings and connect with other traders.</p>
+    </div>
+  </div>
+
+  <div class="notice">
+    ⚠️ Cross-trading carries risk and may violate Roblox rules.
+    Never share passwords or account credentials. Use caution when trading.
+  </div>
+
+  <div class="card">
+    <h2>Create Cross-Trade Listing</h2>
+    <form id="crossListingForm">
+      <div class="form-grid">
+        <label>Game you're offering
+          <input id="crossOfferGame" required placeholder="Game name">
+        </label>
+        <label>Item you're offering
+          <input id="crossOfferItem" required placeholder="Item name">
+        </label>
+        <label>Game you want
+          <input id="crossWantGame" required placeholder="Desired game">
+        </label>
+        <label>Item you want
+          <input id="crossWantItem" required placeholder="Desired item">
+        </label>
+      </div>
+      <label>Description
+        <textarea id="crossDescription" maxlength="1000" placeholder="Describe your offer"></textarea>
+      </label>
+      <button class="btn primary" type="submit">Publish Listing</button>
+    </form>
+  </div>
+
+  <div class="section-heading">
+    <h2>Cross-Trade Listings</h2>
+    <button class="btn secondary" id="refreshCross">Refresh</button>
+  </div>
+  <div id="crossResults" class="card-grid"></div>
+</section>
+
+<section class="page" id="page-offers">
+  <div class="page-heading">
+    <div>
+      <h1>Trade Offers</h1>
+      <p>Review and manage your trade offers.</p>
+    </div>
+    <button class="btn secondary" id="refreshOffers">Refresh</button>
+  </div>
+
+  <div class="card">
+    <h2>Incoming Offers</h2>
+    <div id="offersIncoming"></div>
+  </div>
+
+  <div class="card">
+    <h2>Outgoing Offers</h2>
+    <div id="offersOutgoing"></div>
+  </div>
+</section>
+
+<section class="page" id="page-journal">
+  <div class="page-heading">
+    <div>
+      <h1>Trade Journal</h1>
+      <p>Keep a record of your completed trades.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Record a Trade</h2>
+    <form id="journalForm">
+      <label>Trade description
+        <input id="journalDescription" required maxlength="200">
+      </label>
+      <div class="form-grid">
+        <label>Value given
+          <input id="journalGiven" type="number" min="0" step="0.01" required>
+        </label>
+        <label>Value received
+          <input id="journalReceived" type="number" min="0" step="0.01" required>
+        </label>
+      </div>
+      <label>Notes
+        <textarea id="journalNotes" maxlength="1000"></textarea>
+      </label>
+      <button class="btn primary" type="submit">Save Trade Record</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>My Trade Records</h2>
+    <div id="journalResults"></div>
+  </div>
+</section>
+
+<section class="page" id="page-favorites">
+  <div class="page-heading">
+    <div>
+      <h1>Favorites</h1>
+      <p>Your saved items and listings.</p>
+    </div>
+  </div>
+  <div id="favoriteResults" class="card-grid"></div>
+</section>
+
+<section class="page" id="page-chats">
+  <div class="page-heading">
+    <div>
+      <h1>Community Chat</h1>
+      <p>Connect and talk with the ROHBLOX community.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div id="communityMessages" class="message-list"></div>
+    <form id="communityChatForm" class="chat-form">
+      <input id="communityMessage" maxlength="1500"
+        placeholder="Write a message..." required>
+      <button class="btn primary" type="submit">Send</button>
+    </form>
+  </div>
+</section>
+
+<section class="page" id="page-messages">
+  <div class="page-heading">
+    <div>
+      <h1>Messages</h1>
+      <p>Your private conversations.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div id="conversationList"></div>
+  </div>
+
+  <div class="card">
+    <h2>Conversation</h2>
+    <div id="privateMessages" class="message-list"></div>
+    <form id="privateMessageForm" class="chat-form">
+      <input id="privateMessage" maxlength="1500"
+        placeholder="Send a message..." required>
+      <button class="btn primary" type="submit">Send</button>
+    </form>
+  </div>
+</section>
+
+<section class="page" id="page-forum">
+  <div class="page-heading">
+    <div>
+      <h1>Community Forum</h1>
+      <p>Share discussions and ideas with other traders.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Create Discussion</h2>
+    <form id="forumForm">
+      <label>Discussion title
+        <input id="forumTitle" maxlength="150" required>
+      </label>
+      <label>Content
+        <textarea id="forumContent" maxlength="5000" required></textarea>
+      </label>
+      <button class="btn primary" type="submit">Publish Discussion</button>
+    </form>
+  </div>
+
+  <div id="forumResults" class="card-grid"></div>
+</section>
+
+<section class="page" id="page-middlemen">
+  <div class="page-heading">
+    <div>
+      <h1>Middlemen</h1>
+      <p>Browse trusted community middlemen.</p>
+    </div>
+  </div>
+
+  <div class="notice">
+    Always verify identities carefully. ROHBLOX cannot guarantee that a
+    person or transaction is safe. Never share your account credentials.
+  </div>
+
+  <div class="card">
+    <h2>Apply to Become a Middleman</h2>
+    <form id="middlemanForm">
+      <label>Why do you want to apply?
+        <textarea id="middlemanReason" maxlength="2000" required></textarea>
+      </label>
+      <button class="btn primary" type="submit">Submit Application</button>
+    </form>
+  </div>
+
+  <div id="middlemanResults" class="card-grid"></div>
+</section>
+
+<section class="page" id="page-giveaways">
+  <div class="page-heading">
+    <div>
+      <h1>Giveaways</h1>
+      <p>Discover community giveaways and check their status.</p>
+    </div>
+  </div>
+
+  <div id="giveawayResults" class="card-grid"></div>
+</section>
+
+<section class="page" id="page-events">
+  <div class="page-heading">
+    <div>
+      <h1>Events</h1>
+      <p>Upcoming community activities.</p>
+    </div>
+  </div>
+
+  <div id="eventResults" class="card-grid"></div>
+</section>
+
+<section class="page" id="page-announcements">
+  <div class="page-heading">
+    <div>
+      <h1>Announcements</h1>
+      <p>Important updates from ROHBLOX.</p>
+    </div>
+  </div>
+
+  <div id="announcementResults"></div>
+</section>
+
+<section class="page" id="page-profile">
+  <div class="page-heading">
+    <div>
+      <h1>My Profile</h1>
+      <p>Your ROHBLOX identity and trading activity.</p>
+    </div>
+  </div>
+
+  <div class="card profile-card">
+    <div class="profile-avatar" id="profileAvatar">R</div>
+
+    <div class="profile-information">
+      <h2 id="profileDisplayName">Your Profile</h2>
+      <p id="profileUsername">@username</p>
+      <div id="profileBadges"></div>
+      <p id="profileBio">Welcome to ROHBLOX.</p>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <span>Completed Trades</span>
+      <strong id="profileCompletedTrades">0</strong>
+    </div>
+    <div class="stat-card">
+      <span>Active Trades</span>
+      <strong id="profileActiveTrades">0</strong>
+    </div>
+    <div class="stat-card">
+      <span>Reputation</span>
+      <strong id="profileReputation">0</strong>
+    </div>
+    <div class="stat-card">
+      <span>Giveaways Won</span>
+      <strong id="profileGiveawaysWon">0</strong>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Edit Profile</h2>
+    <form id="profileForm">
+      <label>Display Name
+        <input id="profileName" maxlength="40">
+      </label>
+
+      <label>Roblox Username
+        <input id="profileRobloxUsername" maxlength="20"
+          placeholder="Your Roblox username">
+      </label>
+
+      <label>About Me
+        <textarea id="profileAbout" maxlength="500"></textarea>
+      </label>
+
+      <button class="btn primary" type="submit">Save Profile</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Roblox Account Verification</h2>
+    <p>Link your Roblox account through the official verification process.</p>
+    <button class="btn secondary" id="robloxVerifyBtn">
+      Verify Roblox Account
+    </button>
+    <div id="robloxVerificationStatus"></div>
+  </div>
+</section>
+
+<section class="page" id="page-settings">
+  <div class="page-heading">
+    <div>
+      <h1>Settings</h1>
+      <p>Manage your account preferences.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Account</h2>
+
+    <form id="settingsForm">
+      <label>Email Address
+        <input id="settingsEmail" type="email" readonly>
+      </label>
+
+      <label>Theme
+        <select id="settingsTheme">
+          <option value="dark">Dark Purple</option>
+          <option value="midnight">Midnight</option>
+          <option value="light">Light</option>
+        </select>
+      </label>
+
+      <label class="toggle-row">
+        <span>Email Notifications</span>
+        <input id="settingsEmailNotifications" type="checkbox">
+      </label>
+
+      <label class="toggle-row">
+        <span>Community Notifications</span>
+        <input id="settingsCommunityNotifications" type="checkbox">
+      </label>
+
+      <button class="btn primary" type="submit">Save Settings</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Password</h2>
+    <form id="changePasswordForm">
+      <label>New Password
+        <input id="changePassword" type="password"
+          minlength="8" autocomplete="new-password" required>
+      </label>
+      <label>Confirm New Password
+        <input id="changePasswordConfirm" type="password"
+          minlength="8" autocomplete="new-password" required>
+      </label>
+      <button class="btn primary" type="submit">Update Password</button>
+    </form>
+  </div>
+</section>
+
+<section class="page" id="page-support">
+  <div class="page-heading">
+    <div>
+      <h1>Support Center</h1>
+      <p>Need help? Submit a support request.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Create Support Ticket</h2>
+    <form id="supportForm">
+      <label>Subject
+        <input id="supportSubject" maxlength="150" required>
+      </label>
+
+      <label>Category
+        <select id="supportCategory" required>
+          <option value="account">Account</option>
+          <option value="trading">Trading</option>
+          <option value="report">Report a User</option>
+          <option value="technical">Technical Issue</option>
+          <option value="other">Other</option>
+        </select>
+      </label>
+
+      <label>Explain your issue
+        <textarea id="supportDescription" maxlength="4000" required></textarea>
+      </label>
+
+      <button class="btn primary" type="submit">Submit Ticket</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>My Tickets</h2>
+    <div id="supportTickets"></div>
+  </div>
+</section>
+
+<section class="page" id="page-notifications">
+  <div class="page-heading">
+    <div>
+      <h1>Notifications</h1>
+      <p>Updates about your account and activities.</p>
+    </div>
+    <button class="btn secondary" id="markNotificationsRead">
+      Mark All Read
+    </button>
+  </div>
+
+  <div id="notificationResults"></div>
+</section>
+
+<section class="page" id="page-admin">
+  <div class="page-heading">
+    <div>
+      <h1>Administration</h1>
+      <p>Restricted staff control center.</p>
+    </div>
+    <span class="badge danger">Staff Only</span>
+  </div>
+
+  <div class="notice">
+    Administrative actions must be authorized and validated by the
+    server. Hiding this interface alone does not provide security.
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <span>Pending Reports</span>
+      <strong id="adminPendingReports">—</strong>
+    </div>
+    <div class="stat-card">
+      <span>Pending Applications</span>
+      <strong id="adminPendingApplications">—</strong>
+    </div>
+    <div class="stat-card">
+      <span>Open Tickets</span>
+      <strong id="adminOpenTickets">—</strong>
+    </div>
+    <div class="stat-card">
+      <span>Active Members</span>
+      <strong id="adminActiveMembers">—</strong>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Member Moderation</h2>
+    <form id="moderationForm">
+      <label>Member UUID
+        <input id="moderationUserId" required
+          placeholder="Supabase user UUID">
+      </label>
+
+      <label>Action
+        <select id="moderationAction" required>
+          <option value="warn">Warn</option>
+          <option value="restrict">Restrict</option>
+          <option value="ban">Ban</option>
+          <option value="unban">Unban</option>
+        </select>
+      </label>
+
+      <label>Reason
+        <textarea id="moderationReason" maxlength="1000" required></textarea>
+      </label>
+
+      <button class="btn danger" type="submit">Submit Moderation</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Role Management</h2>
+    <form id="roleManagementForm">
+      <label>Member UUID
+        <input id="roleTargetUser" required>
+      </label>
+
+      <label>Role
+        <select id="roleTargetRole" required>
+          <option value="user">User</option>
+          <option value="moderator">Moderator</option>
+          <option value="admin">Admin</option>
+        </select>
+      </label>
+
+      <button class="btn primary" type="submit">Update Role</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Reports</h2>
+    <div id="adminReports"></div>
+  </div>
+
+  <div class="card">
+    <h2>Support Queue</h2>
+    <div id="adminTickets"></div>
+  </div>
+
+  <div class="card">
+    <h2>Middleman Applications</h2>
+    <div id="adminMiddlemanApplications"></div>
+  </div>
+
+  <div class="card">
+    <h2>Publish Announcement</h2>
+    <form id="adminAnnouncementForm">
+      <label>Announcement Title
+        <input id="adminAnnouncementTitle" maxlength="150" required>
+      </label>
+
+      <label>Announcement
+        <textarea id="adminAnnouncementContent" maxlength="5000"
+          required></textarea>
+      </label>
+
+      <button class="btn primary" type="submit">Publish</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Create Giveaway</h2>
+    <form id="adminGiveawayForm">
+      <label>Giveaway Title
+        <input id="adminGiveawayTitle" maxlength="150" required>
+      </label>
+
+      <label>Prize
+        <input id="adminGiveawayPrize" maxlength="200" required>
+      </label>
+
+      <label>Description
+        <textarea id="adminGiveawayDescription" maxlength="2000"></textarea>
+      </label>
+
+      <label>End Date
+        <input id="adminGiveawayEnd" type="datetime-local" required>
+      </label>
+
+      <button class="btn primary" type="submit">Create Giveaway</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Audit Log</h2>
+    <div id="adminAuditLog"></div>
+  </div>
+</section>
+
+
+<!-- Supabase JavaScript client -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+"use strict";
+
+/* =========================================================
+   ROHBLOX SUPABASE CONFIGURATION
+   Public publishable key only. Never add service-role keys.
+========================================================= */
+
+const SUPABASE_URL =
+  "https://xmmtmgubxxsvmrgjkgef.supabase.co";
+
+const SUPABASE_PUBLISHABLE_KEY =
+  "sb_publishable_KNjX5T0YjVRKraRcpLMFlg_SBghRQ9A";
+
+const { createClient } = window.supabase;
+
+const db = createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY,
+  {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true
+    }
+  }
+);
+
+/* =========================================================
+   GLOBAL APP STATE
+========================================================= */
+
+let currentUser = null;
+let currentSession = null;
+let currentProfile = null;
+let currentView = "home";
+
+const appState = {
+  listings: [],
+  crossListings: [],
+  incomingOffers: [],
+  outgoingOffers: [],
+  notifications: [],
+  conversations: [],
+  messages: [],
+  favorites: [],
+  journal: [],
+  forum: [],
+  giveaways: [],
+  events: [],
+  announcements: [],
+  tickets: [],
+  middlemen: []
+};
+
+/* =========================================================
+   HELPERS
+========================================================= */
+
+const $ = id => document.getElementById(id);
+
+function showMessage(message, type = "info") {
+  const target = $("authMessage");
+
+  if (target) {
+    target.textContent = message;
+    target.dataset.type = type;
+  } else {
+    alert(message);
+  }
+}
+
+function setButtonLoading(button, loading, originalText) {
+  if (!button) return;
+
+  button.disabled = loading;
+  button.textContent = loading ? "Please wait..." : originalText;
+}
+
+function escapeHTML(value = "") {
+  return String(value).replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[character]));
+}
+
+function formatDate(value) {
+  if (!value) return "Unknown date";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return "Unknown date";
+
+  return date.toLocaleString();
+}
+
+function requireUser() {
+  if (!currentUser) {
+    throw new Error("Please log in first.");
+  }
+
+  return currentUser;
+}
+
+/* =========================================================
+   AUTH SCREEN
+========================================================= */
+
+function showAuthScreen() {
+  if ($("authScreen")) $("authScreen").hidden = false;
+  if ($("app")) $("app").hidden = true;
+}
+
+function showMainApp() {
+  if ($("authScreen")) $("authScreen").hidden = true;
+  if ($("app")) $("app").hidden = false;
+}
+
+function showAuthForm(formId) {
+  const forms = [
+    "loginForm",
+    "signupForm",
+    "forgotForm",
+    "newPasswordForm"
+  ];
+
+  forms.forEach(id => {
+    const element = $(id);
+
+    if (element) {
+      element.hidden = id !== formId;
+    }
+  });
+
+  if ($("authMessage")) {
+    $("authMessage").textContent = "";
+  }
+}
+
+/* =========================================================
+   LOGIN
+========================================================= */
+
+$("loginForm")?.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const button = event.submitter;
+  const originalText = button?.textContent || "Log In";
+
+  const email = $("loginEmail")?.value.trim();
+  const password = $("loginPassword")?.value;
+
+  if (!email || !password) {
+    showMessage("Enter your email and password.", "error");
+    return;
+  }
+
+  try {
+    setButtonLoading(button, true, originalText);
+
+    const { data, error } = await db.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) throw error;
+
+    currentSession = data.session;
+    currentUser = data.user;
+
+    showMessage("Login successful.", "success");
+
+    await initializeApplication();
+
+  } catch (error) {
+    showMessage(error.message || "Login failed.", "error");
+  } finally {
+    setButtonLoading(button, false, originalText);
+  }
+});
+
+/* =========================================================
+   SIGNUP
+========================================================= */
+
+$("signupForm")?.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const button = event.submitter;
+  const originalText = button?.textContent || "Create Account";
+
+  const username = $("signupUsername")?.value.trim();
+  const email = $("signupEmail")?.value.trim();
+  const password = $("signupPassword")?.value;
+  const confirmPassword = $("signupConfirm")?.value;
+
+  if (!username || !email || !password) {
+    showMessage("Complete all required fields.", "error");
+    return;
+  }
+
+  if (password !== confirmPassword) {
+    showMessage("Passwords do not match.", "error");
+    return;
+  }
+
+  if (password.length < 8) {
+    showMessage("Password must contain at least 8 characters.", "error");
+    return;
+  }
+
+  try {
+    setButtonLoading(button, true, originalText);
+
+    const { data, error } = await db.auth.signUp({
+      email,
+      password,
+      options: {
+        emailRedirectTo: window.location.origin,
+        data: {
+          username
+        }
+      }
+    });
+
+    if (error) throw error;
+
+    if (data.session) {
+      currentSession = data.session;
+      currentUser = data.user;
+
+      await initializeApplication();
+    } else {
+      showMessage(
+        "Account created. Check your email to confirm your account before logging in.",
+        "success"
+      );
+    }
+
+  } catch (error) {
+    showMessage(error.message || "Signup failed.", "error");
+  } finally {
+    setButtonLoading(button, false, originalText);
+  }
+});
+
+/* =========================================================
+   FORGOT PASSWORD
+========================================================= */
+
+$("forgotForm")?.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const email = $("forgotEmail")?.value.trim();
+
+  if (!email) {
+    showMessage("Enter your account email.", "error");
+    return;
+  }
+
+  try {
+    const { error } = await db.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin
+    });
+
+    if (error) throw error;
+
+    showMessage(
+      "If an account exists for that address, a password recovery email will be sent. Check your inbox and spam folder.",
+      "success"
+    );
+
+  } catch (error) {
+    showMessage(error.message || "Could not request password recovery.", "error");
+  }
+});
+
+/* =========================================================
+   PASSWORD UPDATE AFTER RECOVERY
+========================================================= */
+
+$("newPasswordForm")?.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const password = $("newPassword")?.value;
+  const confirmPassword = $("newPasswordConfirm")?.value;
+
+  if (!password || password.length < 8) {
+    showMessage("Password must contain at least 8 characters.", "error");
+    return;
+  }
+
+  if (password !== confirmPassword) {
+    showMessage("Passwords do not match.", "error");
+    return;
+  }
+
+  try {
+    const { error } = await db.auth.updateUser({
+      password
+    });
+
+    if (error) throw error;
+
+    showMessage("Password updated successfully.", "success");
+
+  } catch (error) {
+    showMessage(error.message || "Password update failed.", "error");
+  }
+});
+
+/* =========================================================
+   LOGOUT
+========================================================= */
+
+$("logoutBtn")?.addEventListener("click", async () => {
+  try {
+    const { error } = await db.auth.signOut();
+
+    if (error) throw error;
+
+    currentUser = null;
+    currentSession = null;
+    currentProfile = null;
+
+    showAuthScreen();
+
+  } catch (error) {
+    alert(error.message || "Logout failed.");
+  }
+});
+
+/* =========================================================
+   AUTH STATE LISTENER
+========================================================= */
+
+db.auth.onAuthStateChange((event, session) => {
+  currentSession = session;
+  currentUser = session?.user || null;
+
+  if (event === "PASSWORD_RECOVERY") {
+    showAuthScreen();
+    showAuthForm("newPasswordForm");
+  }
+
+  if (event === "SIGNED_OUT") {
+    showAuthScreen();
+  }
+});
+
+/* =========================================================
+   SESSION RESTORE
+========================================================= */
+
+async function restoreSession() {
+  const {
+    data: { session },
+    error
+  } = await db.auth.getSession();
+
+  if (error) {
+    console.error("Session restore error:", error);
+    showAuthScreen();
+    return;
+  }
+
+  currentSession = session;
+  currentUser = session?.user || null;
+
+  if (currentUser) {
+    await initializeApplication();
+  } else {
+    showAuthScreen();
+  }
+}
+</script>
+
+
+<script>
+/* =========================================================
+   PROFILE LOADING
+========================================================= */
+
+async function loadCurrentProfile() {
+  requireUser();
+
+  const { data, error } = await db
+    .from("profiles")
+    .select("*")
+    .eq("id", currentUser.id)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Profile load:", error.message);
+    currentProfile = null;
+    return null;
+  }
+
+  currentProfile = data;
+  return data;
+}
+
+/* =========================================================
+   ROLE HELPERS
+========================================================= */
+
+function getUserRole() {
+  return String(
+    currentProfile?.role ||
+    currentUser?.user_metadata?.role ||
+    "user"
+  ).toLowerCase();
+}
+
+function isStaff() {
+  return ["owner", "admin", "moderator"].includes(getUserRole());
+}
+
+function isAdmin() {
+  return ["owner", "admin"].includes(getUserRole());
+}
+
+/* =========================================================
+   HEADER / PROFILE UI
+========================================================= */
+
+function updateUserInterface() {
+  const username =
+    currentProfile?.username ||
+    currentUser?.user_metadata?.username ||
+    currentUser?.email?.split("@")[0] ||
+    "Member";
+
+  if ($("topUsername")) {
+    $("topUsername").textContent = username;
+  }
+
+  if ($("topRole")) {
+    $("topRole").textContent = getUserRole();
+  }
+
+  if ($("profileDisplayName")) {
+    $("profileDisplayName").textContent =
+      currentProfile?.display_name || username;
+  }
+
+  if ($("profileUsername")) {
+    $("profileUsername").textContent = "@" + username;
+  }
+
+  if ($("profileAvatar")) {
+    $("profileAvatar").textContent =
+      username.charAt(0).toUpperCase();
+  }
+
+  if ($("profileAbout")) {
+    $("profileAbout").value =
+      currentProfile?.bio || "";
+  }
+
+  if ($("profileRobloxUsername")) {
+    $("profileRobloxUsername").value =
+      currentProfile?.roblox_username || "";
+  }
+
+  if ($("settingsEmail")) {
+    $("settingsEmail").value =
+      currentUser?.email || "";
+  }
+
+  if ($("staffNav")) {
+    $("staffNav").hidden = !isStaff();
+  }
+
+  const adminButton =
+    document.querySelector('[data-view="admin"]');
+
+  if (adminButton) {
+    adminButton.hidden = !isAdmin();
+  }
+}
+
+/* =========================================================
+   NAVIGATION
+========================================================= */
+
+function navigateTo(view) {
+  const page = $("page-" + view);
+
+  if (!page) {
+    console.warn("Unknown page:", view);
+    return;
+  }
+
+  if (view === "admin" && !isAdmin()) {
+    alert("You do not have permission to access this page.");
+    return;
+  }
+
+  if (view === "middlemen" && !currentUser) {
+    showAuthScreen();
+    return;
+  }
+
+  document.querySelectorAll(".page").forEach(section => {
+    section.classList.remove("active");
+  });
+
+  page.classList.add("active");
+
+  document.querySelectorAll("[data-view]").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.view === view
+    );
+  });
+
+  currentView = view;
+
+  if ($("sidebar")) {
+    $("sidebar").classList.remove("open");
+  }
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+}
+
+document.querySelectorAll("[data-view]").forEach(button => {
+  button.addEventListener("click", () => {
+    navigateTo(button.dataset.view);
+  });
+});
+
+/* =========================================================
+   MOBILE SIDEBAR
+========================================================= */
+
+$("menuToggle")?.addEventListener("click", () => {
+  $("sidebar")?.classList.toggle("open");
+});
+
+/* =========================================================
+   APPLICATION INITIALIZATION
+========================================================= */
+
+let appInitialized = false;
+let initializationPromise = null;
+
+async function initializeApplication() {
+  if (initializationPromise) {
+    return initializationPromise;
+  }
+
+  initializationPromise = (async () => {
+    try {
+      requireUser();
+
+      showMainApp();
+
+      await loadCurrentProfile();
+
+      updateUserInterface();
+
+      navigateTo("home");
+
+      await loadDashboard();
+
+      appInitialized = true;
+
+    } catch (error) {
+      console.error("Application initialization:", error);
+      showAuthScreen();
+
+    } finally {
+      initializationPromise = null;
+    }
+  })();
+
+  return initializationPromise;
+}
+
+/* =========================================================
+   START APP
+========================================================= */
+
+document.addEventListener("DOMContentLoaded", async () => {
+  showAuthScreen();
+
+  await restoreSession();
+});
+</script>
+
+
+<script>
+/* =========================================================
+   DASHBOARD
+========================================================= */
+
+async function loadDashboard() {
+  requireUser();
+
+  const [listings, offers, receipts, reputation] = await Promise.all([
+    db.from("listings")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "active"),
+
+    db.from("trade_offers")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "pending"),
+
+    db.from("trade_receipts")
+      .select("id", { count: "exact", head: true })
+      .or(`buyer_id.eq.${currentUser.id},seller_id.eq.${currentUser.id}`),
+
+    db.from("reputation_reviews")
+      .select("rating")
+      .eq("target_user_id", currentUser.id)
+  ]);
+
+  if ($("statListings"))
+    $("statListings").textContent = listings.count ?? 0;
+
+  if ($("statOffers"))
+    $("statOffers").textContent = offers.count ?? 0;
+
+  if ($("statTrades"))
+    $("statTrades").textContent = receipts.count ?? 0;
+
+  const reviews = reputation.data || [];
+
+  const average = reviews.length
+    ? reviews.reduce((sum, row) => sum + Number(row.rating), 0)
+        / reviews.length
+    : 0;
+
+  if ($("statReputation"))
+    $("statReputation").textContent = average.toFixed(1);
+
+  if ($("homeActivity")) {
+    $("homeActivity").textContent =
+      "Dashboard statistics loaded from your account.";
+  }
+}
+
+/* =========================================================
+   GAME FILTERS
+========================================================= */
+
+async function loadGames(selectIds = []) {
+  const { data, error } = await db
+    .from("games")
+    .select("id,name")
+    .eq("is_approved", true)
+    .order("name");
+
+  if (error) {
+    console.error("Games:", error.message);
+    return [];
+  }
+
+  (selectIds || []).forEach(id => {
+    const select = $(id);
+    if (!select) return;
+
+    const first = select.options[0];
+
+    select.replaceChildren();
+
+    if (first) select.appendChild(first);
+
+    (data || []).forEach(game => {
+      const option = document.createElement("option");
+      option.value = game.id;
+      option.textContent = game.name;
+      select.appendChild(option);
+    });
+  });
+
+  return data || [];
+}
+
+/* =========================================================
+   VALUE CATALOG
+========================================================= */
+
+let catalogItems = [];
+
+async function loadValues() {
+  const { data, error } = await db
+    .from("items")
+    .select("id,name,value,rarity,demand,image_url,game_id,games(name)")
+    .order("name")
+    .limit(500);
+
+  if (error) {
+    console.error("Catalog:", error.message);
+    $("valueResults").textContent =
+      "Unable to load catalog. Check item table permissions.";
+    return;
+  }
+
+  catalogItems = data || [];
+
+  const gameFilter = $("valueGameFilter");
+
+  if (gameFilter && gameFilter.options.length <= 1) {
+    await loadGames(["valueGameFilter"]);
+  }
+
+  renderValues();
+}
+
+function renderValues() {
+  const container = $("valueResults");
+  if (!container) return;
+
+  const search = ($("valueSearch")?.value || "")
+    .toLowerCase().trim();
+
+  const game = $("valueGameFilter")?.value || "";
+  const sort = $("valueSort")?.value || "name";
+
+  let rows = catalogItems.filter(item => {
+    const matchesSearch =
+      item.name.toLowerCase().includes(search);
+
+    const matchesGame =
+      !game || String(item.game_id) === String(game);
+
+    return matchesSearch && matchesGame;
+  });
+
+  if (sort === "value-high") {
+    rows.sort((a,b) => Number(b.value) - Number(a.value));
+  } else if (sort === "value-low") {
+    rows.sort((a,b) => Number(a.value) - Number(b.value));
+  } else {
+    rows.sort((a,b) => a.name.localeCompare(b.name));
+  }
+
+  container.innerHTML = "";
+
+  if (!rows.length) {
+    container.textContent = "No catalog items found.";
+    return;
+  }
+
+  rows.forEach(item => {
+    const card = document.createElement("article");
+    card.className = "card";
+
+    card.innerHTML = `
+      <h3>${escapeHTML(item.name)}</h3>
+      <p>Game: ${escapeHTML(item.games?.name || "Unknown")}</p>
+      <p>Value: ${Number(item.value || 0).toLocaleString()}</p>
+      <p>Rarity: ${escapeHTML(item.rarity || "Unspecified")}</p>
+      <p>Demand: ${escapeHTML(item.demand || "Unspecified")}</p>
+      <button class="btn secondary favorite-item"
+        data-item="${item.id}">
+        Save Favorite
+      </button>
+    `;
+
+    container.appendChild(card);
+  });
+}
+
+$("valueSearch")?.addEventListener("input", renderValues);
+$("valueGameFilter")?.addEventListener("change", renderValues);
+$("valueSort")?.addEventListener("change", renderValues);
+
+/* =========================================================
+   ACTIVE LISTINGS
+========================================================= */
+
+let tradingListings = [];
+
+async function loadListings() {
+  const { data, error } = await db
+    .from("listings")
+    .select("id,user_id,game_id,item_name,description,status,created_at,post_type,offered_items,wanted_items,external_game,type,offering,wanting,games(name)")
+    .eq("status", "active")
+    .order("created_at", { ascending: false })
+    .limit(100);
+
+  if (error) {
+    console.error("Listings:", error.message);
+    $("listingResults").textContent =
+      "Could not load listings. Check your RLS policies.";
+    return;
+  }
+
+  tradingListings = data || [];
+  renderListings();
+}
+
+function renderListings() {
+  const container = $("listingResults");
+  if (!container) return;
+
+  const search = ($("listingSearch")?.value || "")
+    .toLowerCase().trim();
+
+  const game = $("listingGameFilter")?.value || "";
+  const type = $("listingTypeFilter")?.value || "";
+
+  const rows = tradingListings.filter(row => {
+    const text = [
+      row.item_name,
+      row.description,
+      row.offering,
+      row.wanting
+    ].join(" ").toLowerCase();
+
+    return text.includes(search) &&
+      (!game || String(row.game_id) === String(game)) &&
+      (!type || row.post_type === type || row.type === type);
+  });
+
+  container.innerHTML = "";
+
+  if (!rows.length) {
+    container.textContent = "No active listings found.";
+    return;
+  }
+
+  rows.forEach(row => {
+    const card = document.createElement("article");
+    card.className = "card";
+
+    card.innerHTML = `
+      <h3>${escapeHTML(row.item_name || row.offering || "Trade Listing")}</h3>
+      <p>Game: ${escapeHTML(row.games?.name || row.external_game || "—")}</p>
+      <p>${escapeHTML(row.description || row.wanting || "No description")}</p>
+      <small>Posted ${formatDate(row.created_at)}</small>
+      <p>Listing ID: ${row.id}</p>
+    `;
+
+    container.appendChild(card);
+  });
+}
+
+$("listingSearch")?.addEventListener("input", renderListings);
+$("listingGameFilter")?.addEventListener("change", renderListings);
+$("listingTypeFilter")?.addEventListener("change", renderListings);
+
+$("refreshListings")?.addEventListener("click", loadListings);
+
+/* =========================================================
+   START DATA LOAD
+========================================================= */
+
+async function loadCoreData() {
+  await Promise.all([
+    loadValues(),
+    loadListings(),
+    loadGames(["listingGameFilter"])
+  ]);
+}
+</script>
+
+
+<script>
+/* =========================================================
+   TRADE VALUE CALCULATOR
+========================================================= */
+
+let yourItems = [];
+let theirItems = [];
+
+function renderCalcItems() {
+  const render = (items, containerId, totalId) => {
+    const container = $(containerId);
+    if (!container) return;
+
+    container.innerHTML = "";
+
+    items.forEach((item, index) => {
+      const row = document.createElement("div");
+      row.className = "calc-item";
+
+      row.innerHTML = `
+        <span>${escapeHTML(item.name)}
+        — ${Number(item.value).toLocaleString()}</span>
+        <button class="btn secondary" data-remove="${index}">
+          Remove
+        </button>
+      `;
+
+      container.appendChild(row);
+    });
+
+    const total = items.reduce(
+      (sum, item) => sum + Number(item.value), 0
+    );
+
+    $(totalId).textContent = total.toLocaleString();
+  };
+
+  render(yourItems, "calcYourItems", "calcYourTotal");
+  render(theirItems, "calcTheirItems", "calcTheirTotal");
+
+  const yourTotal = yourItems.reduce((s,i)=>s+Number(i.value),0);
+  const theirTotal = theirItems.reduce((s,i)=>s+Number(i.value),0);
+
+  if ($("calcDifference")) {
+    const difference = theirTotal - yourTotal;
+
+    $("calcDifference").textContent =
+      difference > 0
+        ? `You receive ${difference.toLocaleString()} more value`
+        : difference < 0
+          ? `You give ${Math.abs(difference).toLocaleString()} more value`
+          : "Values are equal";
+  }
+}
+
+$("calcAddYour")?.addEventListener("click", () => {
+  const name = $("calcYourItem")?.value.trim();
+  const value = Number($("calcYourValue")?.value);
+
+  if (!name || !Number.isFinite(value) || value < 0) {
+    alert("Enter an item name and valid value.");
+    return;
+  }
+
+  yourItems.push({name,value});
+  renderCalcItems();
+});
+
+$("calcAddTheir")?.addEventListener("click", () => {
+  const name = $("calcTheirItem")?.value.trim();
+  const value = Number($("calcTheirValue")?.value);
+
+  if (!name || !Number.isFinite(value) || value < 0) {
+    alert("Enter an item name and valid value.");
+    return;
+  }
+
+  theirItems.push({name,value});
+  renderCalcItems();
+});
+
+document.addEventListener("click", event => {
+  const button = event.target.closest("[data-remove]");
+  if (!button) return;
+
+  const index = Number(button.dataset.remove);
+  const parent = button.closest("#calcYourItems, #calcTheirItems");
+
+  if (parent?.id === "calcYourItems") {
+    yourItems.splice(index,1);
+  } else if (parent?.id === "calcTheirItems") {
+    theirItems.splice(index,1);
+  }
+
+  renderCalcItems();
+});
+
+/* =========================================================
+   CREATE LISTING
+========================================================= */
+
+$("openListingForm")?.addEventListener("click", () => {
+  $("listingFormCard")?.classList.toggle("hidden");
+});
+
+$("cancelListing")?.addEventListener("click", () => {
+  $("listingFormCard")?.classList.add("hidden");
+});
+
+$("listingForm")?.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  try {
+    requireUser();
+
+    const gameId = $("listingGame")?.value;
+    const itemName = $("listingItem")?.value.trim();
+    const description = $("listingDescription")?.value.trim();
+    const listingType = $("listingType")?.value;
+    const value = Number($("listingValue")?.value);
+
+    if (!gameId || !itemName || !Number.isFinite(value) || value < 0) {
+      alert("Please provide valid listing details.");
+      return;
+    }
+
+    const { error } = await db
+      .from("listings")
+      .insert({
+        user_id: currentUser.id,
+        game_id: gameId,
+        item_name: itemName,
+        description,
+        status: "active",
+        post_type: listingType
+      });
+
+    if (error) throw error;
+
+    alert("Listing created.");
+    event.target.reset();
+
+    await loadListings();
+    await loadDashboard();
+
+  } catch (error) {
+    alert(error.message || "Unable to create listing.");
+  }
+});
+
+/* =========================================================
+   FAVORITES
+========================================================= */
+
+async function loadFavorites() {
+  requireUser();
+
+  const { data, error } = await db
+    .from("favorites")
+    .select("*")
+    .eq("user_id", currentUser.id)
+    .order("created_at", {ascending:false});
+
+  if (error) {
+    console.error("Favorites:", error.message);
+    $("favoriteResults").textContent =
+      "Unable to load favorites.";
+    return;
+  }
+
+  appState.favorites = data || [];
+  renderFavorites();
+}
+
+function renderFavorites() {
+  const container = $("favoriteResults");
+  if (!container) return;
+
+  container.innerHTML = "";
+
+  if (!appState.favorites.length) {
+    container.textContent = "No saved favorites yet.";
+    return;
+  }
+
+  appState.favorites.forEach(favorite => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    card.innerHTML = `
+      <h3>${escapeHTML(favorite.item_name || "Saved Item")}</h3>
+      <p>${escapeHTML(favorite.item_id || "")}</p>
+      <button class="btn secondary"
+        data-unfavorite="${favorite.id}">
+        Remove Favorite
+      </button>
+    `;
+
+    container.appendChild(card);
+  });
+}
+
+document.addEventListener("click", async event => {
+  const button = event.target.closest(".favorite-item");
+
+  if (button) {
+    try {
+      requireUser();
+
+      const itemId = button.dataset.item;
+
+      const { error } = await db
+        .from("favorites")
+        .insert({
+          user_id: currentUser.id,
+          item_id: itemId
+        });
+
+      if (error) throw error;
+
+      alert("Added to favorites.");
+      await loadFavorites();
+
+    } catch (error) {
+      alert(error.message || "Could not save favorite.");
+    }
+  }
+
+  const remove = event.target.closest("[data-unfavorite]");
+
+  if (remove) {
+    const { error } = await db
+      .from("favorites")
+      .delete()
+      .eq("id", remove.dataset.unfavorite)
+      .eq("user_id", currentUser.id);
+
+    if (error) {
+      alert(error.message);
+      return;
+    }
+
+    await loadFavorites();
+  }
+});
+</script>
+
+<script>
+/* ============================
+   ROHBLOX PART 11
+   CROSS-TRADING + OFFERS
+============================ */
+
+async function loadCrossListings() {
+  const container = document.getElementById("crossResults");
+  if (!container) return;
+
+  container.innerHTML = '<div class="loading">Loading cross-trades...</div>';
+
+  const { data, error } = await supabase
+    .from("listings")
+    .select("id,user_id,item_name,description,post_type,offered_items,wanted_items,external_game,offering, wanting,created_at")
+    .eq("status", "active")
+    .eq("post_type", "cross_trade")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    container.innerHTML =
+      '<div class="empty-state">Unable to load cross-trades.</div>';
+    console.error(error);
+    return;
+  }
+
+  if (!data || !data.length) {
+    container.innerHTML =
+      '<div class="empty-state">No cross-trade listings yet.</div>';
+    return;
+  }
+
+  container.innerHTML = data.map(listing => `
+    <article class="listing-card">
+      <h3>${escapeHTML(listing.item_name || "Cross-trade listing")}</h3>
+      <p>${escapeHTML(listing.description || "")}</p>
+      <div class="listing-details">
+        <span><b>Offering:</b> ${escapeHTML(listing.offering || listing.offered_items || "Not specified")}</span>
+        <span><b>Wanting:</b> ${escapeHTML(listing.wanting || listing.wanted_items || "Not specified")}</span>
+        <span><b>Other game:</b> ${escapeHTML(listing.external_game || "Not specified")}</span>
+      </div>
+      <button class="btn btn-primary"
+        onclick="sendListingOffer(${Number(listing.id)})">
+        Send Offer
+      </button>
+    </article>
+  `).join("");
+}
+
+async function submitCrossListing(event) {
+  event.preventDefault();
+
+  if (!requireUser()) return;
+
+  const offering = document.getElementById("crossOfferItem").value.trim();
+  const wanting = document.getElementById("crossWantItem").value.trim();
+  const externalGame = document.getElementById("crossWantGame").value.trim();
+  const description = document.getElementById("crossDescription").value.trim();
+
+  if (!offering || !wanting || !externalGame) {
+    showMessage("Please complete the cross-trade details.", "error");
+    return;
+  }
+
+  const { error } = await supabase.from("listings").insert({
+    user_id: currentUser.id,
+    item_name: offering,
+    description,
+    status: "active",
+    post_type: "cross_trade",
+    offering,
+    wanting,
+    external_game: externalGame
+  });
+
+  if (error) {
+    console.error(error);
+    showMessage("Could not publish listing. Check database permissions.", "error");
+    return;
+  }
+
+  event.target.reset();
+  showMessage("Cross-trade listing published!", "success");
+  await loadCrossListings();
+}
+
+async function loadTradeOffers() {
+  if (!currentUser) return;
+
+  const incoming = document.getElementById("offersIncoming");
+  const outgoing = document.getElementById("offersOutgoing");
+
+  const { data, error } = await supabase
+    .from("trade_offers")
+    .select("*")
+    .or(
+      `sender_id.eq.${currentUser.id},receiver_id.eq.${currentUser.id}`
+    )
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error(error);
+    if (incoming) incoming.innerHTML = "Unable to load offers.";
+    if (outgoing) outgoing.innerHTML = "Unable to load offers.";
+    return;
+  }
+
+  const offers = data || [];
+
+  const renderOffer = offer => `
+    <article class="listing-card">
+      <h3>Offer #${escapeHTML(String(offer.id))}</h3>
+      <p>Status: ${escapeHTML(offer.status || "pending")}</p>
+      <p>Offered: ${escapeHTML(
+        typeof offer.offered_items === "string"
+          ? offer.offered_items
+          : JSON.stringify(offer.offered_items || [])
+      )}</p>
+      <p>Requested: ${escapeHTML(
+        typeof offer.requested_items === "string"
+          ? offer.requested_items
+          : JSON.stringify(offer.requested_items || [])
+      )}</p>
+      <p>${escapeHTML(offer.message || offer.note || "")}</p>
+    </article>
+  `;
+
+  if (incoming) {
+    incoming.innerHTML = offers
+      .filter(o => o.receiver_id === currentUser.id)
+      .map(renderOffer).join("") || "No incoming offers.";
+  }
+
+  if (outgoing) {
+    outgoing.innerHTML = offers
+      .filter(o => o.sender_id === currentUser.id)
+      .map(renderOffer).join("") || "No outgoing offers.";
+  }
+}
+
+async function sendListingOffer(listingId) {
+  if (!requireUser()) return;
+
+  const message = prompt("Write a short message with your offer:");
+  if (message === null) return;
+
+  if (!message.trim()) {
+    showMessage("Please enter an offer message.", "error");
+    return;
+  }
+
+  showMessage(
+    "Offer submission requires the existing offer_action payload. I’m keeping this button safe rather than inserting an unverified offer.",
+    "info"
+  );
+
+  console.info("Offer listing selected:", listingId, message);
+}
+
+/* Connect UI */
+document.getElementById("crossListingForm")
+  ?.addEventListener("submit", submitCrossListing);
+
+document.getElementById("refreshCross")
+  ?.addEventListener("click", loadCrossListings);
+
+document.getElementById("refreshOffers")
+  ?.addEventListener("click", loadTradeOffers);
+
+/* Initial load when logged in */
+if (currentUser) {
+  loadCrossListings();
+  loadTradeOffers();
+}
+</script>
+
+
+<script>
+/* ============================
+   ROHBLOX PART 12
+   TRADE JOURNAL + FORUM
+============================ */
+
+async function loadTradeJournal() {
+  const container = document.getElementById("journalResults");
+  if (!container || !currentUser) return;
+
+  container.innerHTML = "Loading journal...";
+
+  const { data, error } = await supabase
+    .from("trade_journal")
+    .select("id,kind,comparison,created_at")
+    .eq("user_id", currentUser.id)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error(error);
+    container.innerHTML = "Unable to load journal.";
+    return;
+  }
+
+  if (!data?.length) {
+    container.innerHTML = "Your journal is empty.";
+    return;
+  }
+
+  container.innerHTML = data.map(entry => {
+    const c = entry.comparison || {};
+    return `
+      <article class="listing-card">
+        <h3>${escapeHTML(c.description || "Trade journal entry")}</h3>
+        <p><b>Given:</b> ${escapeHTML(c.given || "—")}</p>
+        <p><b>Received:</b> ${escapeHTML(c.received || "—")}</p>
+        <p><b>Notes:</b> ${escapeHTML(c.notes || "—")}</p>
+        <small>${escapeHTML(formatDate(entry.created_at))}</small>
+        <button class="btn btn-danger"
+          onclick="deleteJournalEntry('${escapeHTML(entry.id)}')">
+          Delete
+        </button>
+      </article>
+    `;
+  }).join("");
+}
+
+async function saveJournalEntry(event) {
+  event.preventDefault();
+  if (!requireUser()) return;
+
+  const description =
+    document.getElementById("journalDescription").value.trim();
+  const given =
+    document.getElementById("journalGiven").value.trim();
+  const received =
+    document.getElementById("journalReceived").value.trim();
+  const notes =
+    document.getElementById("journalNotes").value.trim();
+
+  const comparison = {
+    description,
+    given,
+    received,
+    notes
+  };
+
+  const { error } = await supabase
+    .from("trade_journal")
+    .insert({
+      user_id: currentUser.id,
+      kind: "note",
+      comparison
+    });
+
+  if (error) {
+    console.error(error);
+    showMessage("Could not save journal entry.", "error");
+    return;
+  }
+
+  event.target.reset();
+  showMessage("Journal entry saved.", "success");
+  loadTradeJournal();
+}
+
+async function deleteJournalEntry(id) {
+  if (!currentUser) return;
+  if (!confirm("Delete this journal entry?")) return;
+
+  const { error } = await supabase
+    .from("trade_journal")
+    .delete()
+    .eq("id", id)
+    .eq("user_id", currentUser.id);
+
+  if (error) {
+    console.error(error);
+    showMessage("Unable to delete entry.", "error");
+    return;
+  }
+
+  showMessage("Journal entry deleted.", "success");
+  loadTradeJournal();
+}
+
+/* ----------------------------
+   FORUM
+---------------------------- */
+
+async function loadForumPosts() {
+  const container = document.getElementById("forumResults");
+  if (!container) return;
+
+  container.innerHTML = "Loading discussions...";
+
+  const { data, error } = await supabase
+    .from("forum_posts")
+    .select("id,author_id,title,body,category,pinned,views_count,created_at")
+    .order("pinned", { ascending: false })
+    .order("created_at", { ascending: false })
+    .limit(50);
+
+  if (error) {
+    console.error(error);
+    container.innerHTML = "Unable to load forum discussions.";
+    return;
+  }
+
+  if (!data?.length) {
+    container.innerHTML = "No discussions have been posted yet.";
+    return;
+  }
+
+  container.innerHTML = data.map(post => `
+    <article class="listing-card">
+      ${post.pinned ? "<strong>📌 Pinned</strong>" : ""}
+      <h3>${escapeHTML(post.title)}</h3>
+      <p>${escapeHTML(post.body)}</p>
+      <small>
+        ${escapeHTML(post.category || "General")}
+        · ${escapeHTML(formatDate(post.created_at))}
+      </small>
+    </article>
+  `).join("");
+}
+
+async function createForumPost(event) {
+  event.preventDefault();
+  if (!requireUser()) return;
+
+  const title = document.getElementById("forumTitle").value.trim();
+  const body = document.getElementById("forumContent").value.trim();
+
+  if (title.length < 3 || body.length < 3) {
+    showMessage("Please enter a longer title and message.", "error");
+    return;
+  }
+
+  const { error } = await supabase
+    .from("forum_posts")
+    .insert({
+      author_id: currentUser.id,
+      title,
+      body,
+      category: "general"
+    });
+
+  if (error) {
+    console.error(error);
+    showMessage("Unable to publish. Check forum permissions.", "error");
+    return;
+  }
+
+  event.target.reset();
+  showMessage("Discussion published.", "success");
+  loadForumPosts();
+}
+
+/* Connect forms */
+document.getElementById("journalForm")
+  ?.addEventListener("submit", saveJournalEntry);
+
+document.getElementById("forumForm")
+  ?.addEventListener("submit", createForumPost);
+
+/* Load pages */
+if (currentUser) {
+  loadTradeJournal();
+}
+loadForumPosts();
+</script>
+
+
+<script>
+/* ============================
+   ROHBLOX PART 13
+   CHAT + NOTIFICATIONS
+============================ */
+
+async function loadCommunityRooms() {
+  const container = document.getElementById("communityMessages");
+  if (!container) return;
+
+  const { data: rooms, error } = await supabase
+    .from("chat_rooms")
+    .select("id,title,description,category,room_type")
+    .is("archived_at", null)
+    .order("created_at", { ascending: true });
+
+  if (error) {
+    console.error(error);
+    container.innerHTML = "Unable to load chat rooms.";
+    return;
+  }
+
+  if (!rooms?.length) {
+    container.innerHTML = "No chat rooms are available.";
+    return;
+  }
+
+  container.innerHTML = rooms.map(room => `
+    <article class="listing-card">
+      <h3>${escapeHTML(room.title || room.category || "Chat room")}</h3>
+      <p>${escapeHTML(room.description || "")}</p>
+      <button class="btn btn-primary"
+        onclick="openCommunityRoom(${Number(room.id)})">
+        Open Room
+      </button>
+    </article>
+  `).join("");
+}
+
+async function openCommunityRoom(roomId) {
+  if (!currentUser) {
+    showMessage("Please sign in to chat.", "error");
+    return;
+  }
+
+  const container = document.getElementById("communityMessages");
+  container.innerHTML = "Loading messages...";
+
+  const { data, error } = await supabase
+    .from("chat_messages")
+    .select("id,user_id,body,created_at")
+    .eq("room_id", roomId)
+    .is("deleted_at", null)
+    .order("created_at", { ascending: true })
+    .limit(100);
+
+  if (error) {
+    console.error(error);
+    container.innerHTML = "Unable to access this room.";
+    return;
+  }
+
+  container.innerHTML = `
+    <button class="btn btn-secondary"
+      onclick="loadCommunityRooms()">Back to Rooms</button>
+    <div class="chat-log">
+      ${(data || []).map(msg => `
+        <div class="chat-message">
+          <small>${escapeHTML(msg.user_id === currentUser.id ? "You" : "Member")}</small>
+          <p>${escapeHTML(msg.body)}</p>
+          <small>${escapeHTML(formatDate(msg.created_at))}</small>
+        </div>
+      `).join("")}
+    </div>
+    <form id="roomSendForm">
+      <input type="hidden" id="activeRoomId" value="${Number(roomId)}">
+      <textarea id="roomMessageText" maxlength="2000"
+        placeholder="Write a message..." required></textarea>
+      <button class="btn btn-primary">Send</button>
+    </form>
+  `;
+
+  document.getElementById("roomSendForm")
+    ?.addEventListener("submit", sendCommunityMessage);
+}
+
+async function sendCommunityMessage(event) {
+  event.preventDefault();
+  if (!currentUser) return;
+
+  const roomId = Number(document.getElementById("activeRoomId").value);
+  const body = document.getElementById("roomMessageText").value.trim();
+
+  if (!body) return;
+
+  const { error } = await supabase
+    .from("chat_messages")
+    .insert({
+      room_id: roomId,
+      user_id: currentUser.id,
+      body
+    });
+
+  if (error) {
+    console.error(error);
+    showMessage("Message could not be sent.", "error");
+    return;
+  }
+
+  openCommunityRoom(roomId);
+}
+
+/* ----------------------------
+   NOTIFICATIONS
+---------------------------- */
+
+async function loadNotifications() {
+  if (!currentUser) return;
+
+  const container = document.getElementById("notificationResults");
+  if (!container) return;
+
+  const { data, error } = await supabase
+    .from("notifications")
+    .select("id,title,body,read,created_at,category,link")
+    .eq("user_id", currentUser.id)
+    .order("created_at", { ascending: false })
+    .limit(50);
+
+  if (error) {
+    console.error(error);
+    container.innerHTML = "Unable to load notifications.";
+    return;
+  }
+
+  const notifications = data || [];
+  const unread = notifications.filter(n => !n.read).length;
+
+  const badge = document.getElementById("notificationCount");
+  if (badge) badge.textContent = unread ? String(unread) : "";
+
+  container.innerHTML = notifications.map(n => `
+    <article class="listing-card">
+      <h3>${escapeHTML(n.title)}</h3>
+      <p>${escapeHTML(n.body || "")}</p>
+      <small>${escapeHTML(formatDate(n.created_at))}</small>
+      ${n.link ? `<p><a href="${escapeHTML(n.link)}">Open</a></p>` : ""}
+      ${!n.read ? `
+        <button class="btn btn-secondary"
+          onclick="markNotificationRead(${Number(n.id)})">
+          Mark Read
+        </button>` : ""}
+    </article>
+  `).join("") || "You have no notifications.";
+}
+
+async function markNotificationRead(id) {
+  if (!currentUser) return;
+
+  const { error } = await supabase
+    .from("notifications")
+    .update({ read: true })
+    .eq("id", id)
+    .eq("user_id", currentUser.id);
+
+  if (error) {
+    console.error(error);
+    showMessage("Could not update notification.", "error");
+    return;
+  }
+
+  loadNotifications();
+}
+
+async function markAllNotificationsRead() {
+  if (!currentUser) return;
+
+  const { error } = await supabase
+    .from("notifications")
+    .update({ read: true })
+    .eq("user_id", currentUser.id)
+    .eq("read", false);
+
+  if (error) {
+    console.error(error);
+    showMessage("Unable to mark notifications read.", "error");
+    return;
+  }
+
+  loadNotifications();
+}
+
+document.getElementById("communityChatForm")
+  ?.addEventListener("submit", async event => {
+    event.preventDefault();
+    showMessage("Open a room first to send a message.", "info");
+  });
+
+document.getElementById("markNotificationsRead")
+  ?.addEventListener("click", markAllNotificationsRead);
+
+if (currentUser) {
+  loadCommunityRooms();
+  loadNotifications();
+}
+</script>
+
+<script>
+/* ============================
+   ROHBLOX PART 14
+   PROFILE + SETTINGS
+============================ */
+
+async function callRohbloxAPI(action, payload = {}) {
+  if (!currentSession?.access_token) {
+    throw new Error("Please sign in again.");
+  }
+
+  const response = await fetch(
+    "https://xmmtmgubxxsvmrgjkgef.supabase.co/functions/v1/rohblox-api",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_KEY,
+        "Authorization": "Bearer " + currentSession.access_token
+      },
+      body: JSON.stringify({ action, ...payload })
+    }
+  );
+
+  const result = await response.json();
+
+  if (!response.ok || result.error) {
+    throw new Error(result.error || "Request failed.");
+  }
+
+  return result;
+}
+
+/* ----------------------------
+   LOAD PROFILE
+---------------------------- */
+
+async function loadProfilePage() {
+  if (!currentUser) return;
+
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("*")
+    .eq("id", currentUser.id)
+    .maybeSingle();
+
+  if (error) {
+    console.error(error);
+    showMessage("Unable to load your profile.", "error");
+    return;
+  }
+
+  currentProfile = data || {};
+
+  const avatar = document.getElementById("profileAvatar");
+  const display = document.getElementById("profileDisplayName");
+  const username = document.getElementById("profileUsername");
+  const bio = document.getElementById("profileBio");
+  const nameInput = document.getElementById("profileName");
+  const robloxInput = document.getElementById("profileRobloxUsername");
+  const aboutInput = document.getElementById("profileAbout");
+  const verifyStatus = document.getElementById("robloxVerificationStatus");
+
+  if (avatar) {
+    avatar.src = currentProfile.avatar_url || "";
+    avatar.alt = "Profile avatar";
+  }
+
+  if (display) {
+    display.textContent =
+      currentProfile.title || currentProfile.username || "ROHBLOX Member";
+  }
+
+  if (username) {
+    username.textContent = "@" + (currentProfile.username || "member");
+  }
+
+  if (bio) bio.textContent = currentProfile.bio || "No bio yet.";
+
+  if (nameInput) nameInput.value = currentProfile.title || "";
+  if (robloxInput) robloxInput.value = currentProfile.roblox_username || "";
+  if (aboutInput) aboutInput.value = currentProfile.bio || "";
+
+  if (verifyStatus) {
+    verifyStatus.textContent = currentProfile.roblox_verified_at
+      ? "Linked Roblox account: " + (currentProfile.roblox_username || "")
+      : "Roblox account not linked.";
+  }
+}
+
+/* ----------------------------
+   SAVE PROFILE
+---------------------------- */
+
+document.getElementById("profileForm")
+  ?.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!currentUser) return;
+
+    const title = document.getElementById("profileName").value.trim();
+    const robloxUsername =
+      document.getElementById("profileRobloxUsername").value.trim();
+    const bio = document.getElementById("profileAbout").value.trim();
+
+    const { error } = await supabase
+      .from("profiles")
+      .update({
+        title,
+        roblox_username: robloxUsername || null,
+        bio
+      })
+      .eq("id", currentUser.id);
+
+    if (error) {
+      console.error(error);
+      showMessage("Profile update failed.", "error");
+      return;
+    }
+
+    showMessage("Profile saved!", "success");
+    loadProfilePage();
+  });
+
+/* ----------------------------
+   ROBLOX ACCOUNT LINKING
+---------------------------- */
+
+document.getElementById("robloxVerifyBtn")
+  ?.addEventListener("click", async () => {
+    if (!currentUser) return;
+
+    const username =
+      document.getElementById("profileRobloxUsername").value.trim();
+
+    if (!username) {
+      showMessage("Enter your Roblox username first.", "error");
+      return;
+    }
+
+    try {
+      const challenge = await callRohbloxAPI("roblox_start", {
+        username
+      });
+
+      showMessage(
+        "Verification challenge created: " + challenge.code +
+        ". It expires in " + challenge.expires_in_minutes + " minutes.",
+        "info"
+      );
+
+      const proceed = confirm(
+        "Challenge: " + challenge.code +
+        "\n\nContinue and mark this account linked?"
+      );
+
+      if (!proceed) return;
+
+      const result = await callRohbloxAPI("roblox_verify");
+
+      if (result.verified) {
+        showMessage("Roblox account linked.", "success");
+        await loadProfilePage();
+      }
+    } catch (error) {
+      console.error(error);
+      showMessage(error.message || "Roblox linking failed.", "error");
+    }
+  });
+
+/* ----------------------------
+   EMAIL + PASSWORD SETTINGS
+---------------------------- */
+
+const settingsEmail = document.getElementById("settingsEmail");
+if (settingsEmail && currentUser) {
+  settingsEmail.value = currentUser.email || "";
+}
+
+document.getElementById("changePasswordForm")
+  ?.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const password = document.getElementById("changePassword").value;
+    const confirmPassword =
+      document.getElementById("changePasswordConfirm").value;
+
+    if (password.length < 8) {
+      showMessage("Use at least 8 characters for your password.", "error");
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      showMessage("Passwords do not match.", "error");
+      return;
+    }
+
+    const { error } = await supabase.auth.updateUser({ password });
+
+    if (error) {
+      showMessage(error.message, "error");
+      return;
+    }
+
+    event.target.reset();
+    showMessage("Password updated successfully.", "success");
+  });
+
+/* ----------------------------
+   INITIAL LOAD
+---------------------------- */
+
+if (currentUser) {
+  loadProfilePage();
+}
+</script>
+
+        
+<script>
+/* ============================
+   ROHBLOX PART 15
+   SUPPORT + STAFF
+============================ */
+
+/* ----------------------------
+   SUPPORT TICKETS
+---------------------------- */
+
+async function loadSupportTickets() {
+  if (!currentUser) return;
+
+  const container = document.getElementById("supportTickets");
+  if (!container) return;
+
+  const { data, error } = await supabase
+    .from("support_tickets")
+    .select("id,creator_id,category,subject,status,created_at,updated_at")
+    .eq("creator_id", currentUser.id)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error(error);
+    container.textContent = "Unable to load your tickets.";
+    return;
+  }
+
+  container.innerHTML = (data || []).map(ticket => `
+    <article class="listing-card">
+      <h3>${escapeHTML(ticket.subject)}</h3>
+      <p>Category: ${escapeHTML(ticket.category || "General")}</p>
+      <p>Status: ${escapeHTML(ticket.status || "open")}</p>
+      <small>${escapeHTML(formatDate(ticket.created_at))}</small>
+    </article>
+  `).join("") || "You have no support tickets.";
+}
+
+document.getElementById("supportForm")
+  ?.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!currentUser) return;
+
+    const subject =
+      document.getElementById("supportSubject").value.trim();
+    const category =
+      document.getElementById("supportCategory").value;
+    const description =
+      document.getElementById("supportDescription").value.trim();
+
+    if (!subject || !description) {
+      showMessage("Please complete the ticket details.", "error");
+      return;
+    }
+
+    /*
+      Current verified support_tickets schema has no message/details
+      column. Do not silently discard the description or invent a field.
+      Store the subject and category only until a ticket-message schema
+      is confirmed.
+    */
+
+    const { data, error } = await supabase
+      .from("support_tickets")
+      .insert({
+        creator_id: currentUser.id,
+        subject: subject,
+        category: category,
+        status: "open"
+      })
+      .select("id")
+      .single();
+
+    if (error) {
+      console.error(error);
+      showMessage("Ticket creation failed. Check your RLS policies.", "error");
+      return;
+    }
+
+    event.target.reset();
+    showMessage(
+      "Ticket #" + data.id + " created. Please keep your description available for staff.",
+      "success"
+    );
+
+    loadSupportTickets();
+  });
+
+/* ----------------------------
+   STAFF DASHBOARD
+---------------------------- */
+
+async function loadStaffDashboard() {
+  if (!currentUser || !isStaffUser()) return;
+
+  const [tickets, applications, reports] = await Promise.all([
+    supabase.from("support_tickets")
+      .select("id,creator_id,subject,status,category,created_at")
+      .neq("status", "closed")
+      .order("created_at", { ascending: false })
+      .limit(50),
+
+    supabase.from("staff_applications")
+      .select("id,user_id,requested_role,experience,status,created_at")
+      .eq("status", "pending")
+      .order("created_at", { ascending: false })
+      .limit(50),
+
+    supabase.from("reports")
+      .select("id,reporter_id,listing_id,reason,status,created_at")
+      .eq("status", "pending")
+      .order("created_at", { ascending: false })
+      .limit(50)
+  ]);
+
+  renderStaffTickets(tickets.data || []);
+  renderStaffApplications(applications.data || []);
+  renderStaffReports(reports.data || []);
+}
+
+function isStaffUser() {
+  const roles = currentProfile?.roles || [];
+  return roles.some(role =>
+    ["owner","admin","moderator","support","staff"].includes(
+      String(role).toLowerCase()
+    )
+  );
+}
+
+function renderStaffTickets(items) {
+  const el = document.getElementById("adminTickets");
+  if (!el) return;
+
+  el.innerHTML = items.map(t => `
+    <article class="listing-card">
+      <h3>#${Number(t.id)} — ${escapeHTML(t.subject)}</h3>
+      <p>${escapeHTML(t.category || "General")} · ${escapeHTML(t.status)}</p>
+      <small>Creator: ${escapeHTML(t.creator_id)}</small>
+    </article>
+  `).join("") || "No open tickets.";
+}
+
+function renderStaffApplications(items) {
+  const el = document.getElementById("adminMiddlemanApplications");
+  if (!el) return;
+
+  el.innerHTML = items.map(a => `
+    <article class="listing-card">
+      <h3>${escapeHTML(a.requested_role || "Staff application")}</h3>
+      <p>${escapeHTML(a.experience || "")}</p>
+      <small>Applicant: ${escapeHTML(a.user_id)}</small>
+      <small>Status: ${escapeHTML(a.status)}</small>
+    </article>
+  `).join("") || "No pending applications.";
+}
+
+function renderStaffReports(items) {
+  const el = document.getElementById("adminReports");
+  if (!el) return;
+
+  el.innerHTML = items.map(r => `
+    <article class="listing-card">
+      <h3>Report #${Number(r.id)}</h3>
+      <p>${escapeHTML(r.reason || "No reason supplied")}</p>
+      <small>Listing ID: ${escapeHTML(r.listing_id || "N/A")}</small>
+      <small>Reporter: ${escapeHTML(r.reporter_id)}</small>
+    </article>
+  `).join("") || "No pending reports.";
+}
+
+if (currentUser) {
+  loadSupportTickets();
+  loadStaffDashboard();
+}
+</script>
+
+     
+<script>
+/* ============================
+   ROHBLOX PART 16
+   ADMIN ACTIONS
+============================ */
+
+/* ----------------------------
+   MODERATION ACTION
+---------------------------- */
+
+async function performModeration(targetUserId, command, reason) {
+  if (!currentUser) {
+    showMessage("Sign in first.", "error");
+    return;
+  }
+
+  if (!targetUserId || !reason.trim()) {
+    showMessage("Target user and reason are required.", "error");
+    return;
+  }
+
+  try {
+    await callRohbloxAPI("moderate", {
+      target_user_id: targetUserId,
+      command,
+      reason
+    });
+
+    showMessage("Moderation request completed.", "success");
+  } catch (error) {
+    console.error(error);
+    showMessage(error.message || "Moderation failed.", "error");
+  }
+}
+
+document.getElementById("moderationForm")
+  ?.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const target = document.getElementById("moderationUserId").value.trim();
+    const action = document.getElementById("moderationAction").value;
+    const reason = document.getElementById("moderationReason").value.trim();
+
+    await performModeration(target, action, reason);
+    event.target.reset();
+  });
+
+/* ----------------------------
+   ROLE MANAGEMENT
+---------------------------- */
+
+async function updateMemberRole(targetUserId, role, grant = true) {
+  try {
+    await callRohbloxAPI("role_set", {
+      target_user_id: targetUserId,
+      role,
+      grant
+    });
+
+    showMessage("Role change completed.", "success");
+  } catch (error) {
+    console.error(error);
+    showMessage(error.message || "Role update failed.", "error");
+  }
+}
+
+document.getElementById("roleManagementForm")
+  ?.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const target =
+      document.getElementById("roleTargetUser").value.trim();
+    const role =
+      document.getElementById("roleTargetRole").value;
+
+    if (!target || !role) {
+      showMessage("Enter a user ID and choose a role.", "error");
+      return;
+    }
+
+    await updateMemberRole(target, role, true);
+    event.target.reset();
+  });
+
+/* ----------------------------
+   STAFF ANNOUNCEMENTS
+---------------------------- */
+
+document.getElementById("adminAnnouncementForm")
+  ?.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const title =
+      document.getElementById("adminAnnouncementTitle").value.trim();
+    const message =
+      document.getElementById("adminAnnouncementContent").value.trim();
+
+    if (!title || !message) {
+      showMessage("Enter announcement title and message.", "error");
+      return;
+    }
+
+    try {
+      await callRohbloxAPI("announcement_publish", {
+        title,
+        message
+      });
+
+      showMessage("Announcement published.", "success");
+      event.target.reset();
+    } catch (error) {
+      console.error(error);
+      showMessage(error.message || "Announcement failed.", "error");
+    }
+  });
+
+/* ----------------------------
+   REPORT REVIEW
+---------------------------- */
+
+async function reviewModerationReport(reportId, status, resolution) {
+  try {
+    await callRohbloxAPI("report_update", {
+      report_id: reportId,
+      status,
+      resolution
+    });
+
+    showMessage("Report review submitted.", "success");
+  } catch (error) {
+    console.error(error);
+    showMessage(error.message || "Report review failed.", "error");
+  }
+}
+
+/* ----------------------------
+   STAFF APPLICATION REVIEW
+---------------------------- */
+
+async function reviewStaffApplication(applicationId, status, note) {
+  try {
+    await callRohbloxAPI("staff_application", {
+      application_id: applicationId,
+      status,
+      note
+    });
+
+    showMessage("Application decision submitted.", "success");
+  } catch (error) {
+    console.error(error);
+    showMessage(error.message || "Application review failed.", "error");
+  }
+}
+</script>
+
+        
+<script>
+/* ============================
+   ROHBLOX PART 17
+   TRADE HISTORY + REPUTATION
+============================ */
+
+async function loadTradeHistory() {
+  if (!currentUser) return;
+
+  let container = document.getElementById("tradeHistoryResults");
+
+  if (!container) {
+    container = document.createElement("section");
+    container.id = "tradeHistoryResults";
+    container.className = "listing-card";
+
+    const profilePage = document.getElementById("page-profile");
+    if (profilePage) profilePage.appendChild(container);
+  }
+
+  const { data, error } = await supabase
+    .from("trade_receipts")
+    .select("id,offer_id,seller_id,buyer_id,game_id,receipt_no,summary,status,created_at")
+    .or(`seller_id.eq.${currentUser.id},buyer_id.eq.${currentUser.id}`)
+    .order("created_at", { ascending: false })
+    .limit(50);
+
+  if (error) {
+    console.error(error);
+    container.textContent = "Unable to load trade receipts.";
+    return;
+  }
+
+  container.innerHTML = `
+    <h3>Trade History</h3>
+    ${(data || []).map(receipt => `
+      <article>
+        <strong>Receipt ${escapeHTML(receipt.receipt_no || receipt.id)}</strong>
+        <p>${escapeHTML(receipt.summary || "Trade receipt")}</p>
+        <p>Status: ${escapeHTML(receipt.status || "unknown")}</p>
+        <small>${escapeHTML(formatDate(receipt.created_at))}</small>
+      </article>
+      <hr>
+    `).join("") || "No trade receipts yet."}
+  `;
+}
+
+/* ----------------------------
+   REPUTATION
+---------------------------- */
+
+async function loadReputationReviews() {
+  if (!currentUser) return;
+
+  let container = document.getElementById("reputationResults");
+
+  if (!container) {
+    container = document.createElement("section");
+    container.id = "reputationResults";
+    container.className = "listing-card";
+
+    const profilePage = document.getElementById("page-profile");
+    if (profilePage) profilePage.appendChild(container);
+  }
+
+  const { data, error } = await supabase
+    .from("reputation_reviews")
+    .select("id,reviewer_id,target_user_id,category,rating,body,created_at")
+    .eq("target_user_id", currentUser.id)
+    .order("created_at", { ascending: false })
+    .limit(50);
+
+  if (error) {
+    console.error(error);
+    container.textContent = "Unable to load reputation.";
+    return;
+  }
+
+  const reviews = data || [];
+  const average = reviews.length
+    ? reviews.reduce((sum, r) => sum + Number(r.rating || 0), 0) / reviews.length
+    : 0;
+
+  container.innerHTML = `
+    <h3>Reputation</h3>
+    <p>Average rating: ${average ? average.toFixed(1) + " / 5" : "No ratings"}</p>
+    <p>${reviews.length} review(s)</p>
+    ${reviews.map(review => `
+      <article>
+        <strong>${Number(review.rating)} / 5</strong>
+        <span>${escapeHTML(review.category || "Review")}</span>
+        <p>${escapeHTML(review.body || "No written feedback.")}</p>
+        <small>${escapeHTML(formatDate(review.created_at))}</small>
+      </article>
+      <hr>
+    `).join("")}
+  `;
+}
+
+/* ----------------------------
+   SUBMIT A REPUTATION REVIEW
+   Backend enforces completed
+   trade + allowed categories.
+---------------------------- */
+
+async function submitReputationReview(targetUserId, category, rating, body) {
+  try {
+    await callRohbloxAPI("reputation_review_create", {
+      target_user_id: targetUserId,
+      category,
+      rating: Number(rating),
+      body
+    });
+
+    showMessage("Reputation review submitted.", "success");
+  } catch (error) {
+    console.error(error);
+    showMessage(error.message || "Review submission failed.", "error");
+  }
+}
+
+/* ----------------------------
+   PROFILE TRADE COUNTS
+---------------------------- */
+
+async function loadProfileTradeCounts() {
+  if (!currentUser) return;
+
+  const { count: receiptCount, error } = await supabase
+    .from("trade_receipts")
+    .select("id", { count: "exact", head: true })
+    .eq("status", "completed")
+    .or(`seller_id.eq.${currentUser.id},buyer_id.eq.${currentUser.id}`);
+
+  if (error) {
+    console.error(error);
+    return;
+  }
+
+  const completed = document.getElementById("profileCompletedTrades");
+  if (completed) completed.textContent = String(receiptCount || 0);
+}
+
+if (currentUser) {
+  loadTradeHistory();
+  loadReputationReviews();
+  loadProfileTradeCounts();
+}
+</script>
+
+
+<script>
+/* ============================
+   ROHBLOX PART 18
+   GIVEAWAY CENTER
+============================ */
+
+async function loadGiveaways() {
+  const container = document.getElementById("giveawayResults");
+  if (!container) return;
+
+  const { data, error } = await supabase
+    .from("giveaways")
+    .select("id,title,description,prize,status,starts_at,ends_at,winner_id,claim_status,claim_deadline,created_at")
+    .order("created_at", { ascending: false })
+    .limit(50);
+
+  if (error) {
+    console.error(error);
+    container.innerHTML = "Unable to load giveaways.";
+    return;
+  }
+
+  container.innerHTML = (data || []).map(g => `
+    <article class="listing-card">
+      <h3>${escapeHTML(g.title)}</h3>
+      <p>${escapeHTML(g.description || "")}</p>
+      <p><strong>Prize:</strong> ${escapeHTML(g.prize || "Prize details pending")}</p>
+      <p>Status: ${escapeHTML(g.status || "active")}</p>
+      <p>Claim status: ${escapeHTML(g.claim_status || "not selected")}</p>
+      ${g.ends_at ? `<p>Ends: ${escapeHTML(formatDate(g.ends_at))}</p>` : ""}
+      ${g.winner_id === currentUser?.id ? `
+        <button class="btn btn-primary"
+          onclick="claimGiveaway(${Number(g.id)})">Claim Prize</button>
+      ` : ""}
+    </article>
+  `).join("") || "No giveaways are available.";
+}
+
+/* ----------------------------
+   CREATE GIVEAWAY (STAFF API)
+---------------------------- */
+
+document.getElementById("adminGiveawayForm")
+  ?.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const title = document.getElementById("adminGiveawayTitle").value.trim();
+    const prize = document.getElementById("adminGiveawayPrize").value.trim();
+    const description =
+      document.getElementById("adminGiveawayDescription").value.trim();
+    const endsAt = document.getElementById("adminGiveawayEnd").value;
+
+    if (!title || !prize) {
+      showMessage("Enter a giveaway title and prize.", "error");
+      return;
+    }
+
+    try {
+      await callRohbloxAPI("giveaway_create", {
+        title,
+        prize,
+        description,
+        ends_at: endsAt ? new Date(endsAt).toISOString() : null
+      });
+
+      showMessage("Giveaway created.", "success");
+      event.target.reset();
+      loadGiveaways();
+    } catch (error) {
+      console.error(error);
+      showMessage(error.message || "Giveaway creation failed.", "error");
+    }
+  });
+
+/* ----------------------------
+   DRAW WINNER
+---------------------------- */
+
+async function drawGiveawayWinner(giveawayId) {
+  try {
+    const result = await callRohbloxAPI("giveaway_draw", {
+      giveaway_id: giveawayId
+    });
+
+    showMessage(
+      result.winner_id
+        ? "Winner selected successfully."
+        : "Winner draw processed.",
+      "success"
+    );
+
+    loadGiveaways();
+  } catch (error) {
+    console.error(error);
+    showMessage(error.message || "Winner draw failed.", "error");
+  }
+}
+
+/* ----------------------------
+   CLAIM PRIZE
+---------------------------- */
+
+async function claimGiveaway(giveawayId) {
+  try {
+    await callRohbloxAPI("giveaway_claim", {
+      giveaway_id: giveawayId
+    });
+
+    showMessage("Prize claim submitted.", "success");
+    loadGiveaways();
+  } catch (error) {
+    console.error(error);
+    showMessage(error.message || "Prize claim failed.", "error");
+  }
+}
+
+/* ----------------------------
+   STAFF CLAIM REVIEW
+---------------------------- */
+
+async function reviewGiveawayClaim(giveawayId, status, note = "") {
+  try {
+    await callRohbloxAPI("giveaway_claim_review", {
+      giveaway_id: giveawayId,
+      status,
+      note
+    });
+
+    showMessage("Giveaway claim updated.", "success");
+    loadGiveaways();
+  } catch (error) {
+    console.error(error);
+    showMessage(error.message || "Claim review failed.", "error");
+  }
+}
+
+if (currentUser) {
+  loadGiveaways();
+}
+</script>
+
+<script>
+/* ============================
+   ROHBLOX PART 19
+   FINAL INTEGRATION
+============================ */
+
+/* ----------------------------
+   PAGE NAVIGATION
+---------------------------- */
+
+function showPage(viewName) {
+  const target = document.getElementById("page-" + viewName);
+  if (!target) {
+    console.warn("Page not found:", viewName);
+    return;
+  }
+
+  document.querySelectorAll("[id^='page-']").forEach(page => {
+    page.style.display = "none";
+  });
+
+  target.style.display = "block";
+
+  document.querySelectorAll("[data-view]").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.view === viewName
+    );
+  });
+
+  if (viewName === "profile") {
+    loadProfilePage();
+    loadTradeHistory();
+    loadReputationReviews();
+  }
+
+  if (viewName === "notifications") loadNotifications();
+  if (viewName === "support") loadSupportTickets();
+  if (viewName === "giveaways") loadGiveaways();
+  if (viewName === "chats") loadCommunityRooms();
+  if (viewName === "offers") loadTradeOffers();
+  if (viewName === "journal") loadTradeJournal();
+  if (viewName === "forum") loadForumPosts();
+  if (viewName === "cross") loadCrossListings();
+  if (viewName === "trading") loadListings();
+  if (viewName === "home") loadDashboard();
+}
+
+document.querySelectorAll("[data-view]").forEach(button => {
+  button.addEventListener("click", () => {
+    showPage(button.dataset.view);
+  });
+});
+
+/* ----------------------------
+   REFRESH ALL AVAILABLE DATA
+---------------------------- */
+
+async function refreshROHBLOX() {
+  if (!currentUser) return;
+
+  const tasks = [
+    loadDashboard(),
+    loadNotifications(),
+    loadProfilePage(),
+    loadGiveaways(),
+    loadCommunityRooms(),
+    loadTradeOffers(),
+    loadTradeJournal(),
+    loadForumPosts(),
+    loadCrossListings(),
+    loadListings(),
+    loadSupportTickets()
+  ];
+
+  await Promise.allSettled(tasks);
+}
+
+/* ----------------------------
+   SIDEBAR MOBILE TOGGLE
+---------------------------- */
+
+document.getElementById("menuToggle")
+  ?.addEventListener("click", () => {
+    document.getElementById("sidebar")
+      ?.classList.toggle("open");
+  });
+
+/* ----------------------------
+   LOGOUT CLEANUP
+---------------------------- */
+
+async function safelyLogout() {
+  try {
+    await supabase.auth.signOut();
+  } catch (error) {
+    console.error("Logout issue:", error);
+  }
+
+  currentUser = null;
+  currentSession = null;
+  currentProfile = null;
+
+  const app = document.getElementById("app");
+  if (app) app.style.display = "none";
+
+  const auth = document.getElementById("authScreen");
+  if (auth) auth.style.display = "block";
+}
+
+document.getElementById("logoutBtn")
+  ?.addEventListener("click", safelyLogout);
+
+/* ----------------------------
+   INITIAL PAGE STATE
+---------------------------- */
+
+function finalizeROHBLOXUI() {
+  document.querySelectorAll("[id^='page-']").forEach(page => {
+    page.style.display = "none";
+  });
+
+  const home = document.getElementById("page-home");
+  if (home) home.style.display = "block";
+
+  if (currentUser) {
+    refreshROHBLOX();
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  finalizeROHBLOXUI();
+});
+</script>
+
+</main>
+</div>
+</div>
+</body>
+</html>
