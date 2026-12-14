@@ -1621,14 +1621,20 @@ function requireUser() {
    AUTH SCREEN
 ========================================================= */
 
+function setElementVisible(element, visible) {
+  if (!element) return;
+  element.hidden = !visible;
+  element.classList.toggle("hidden", !visible);
+}
+
 function showAuthScreen() {
-  if ($("authScreen")) $("authScreen").hidden = false;
-  if ($("app")) $("app").hidden = true;
+  setElementVisible($("authScreen"), true);
+  setElementVisible($("app"), false);
 }
 
 function showMainApp() {
-  if ($("authScreen")) $("authScreen").hidden = true;
-  if ($("app")) $("app").hidden = false;
+  setElementVisible($("authScreen"), false);
+  setElementVisible($("app"), true);
 }
 
 function showAuthForm(formId) {
@@ -1638,19 +1644,60 @@ function showAuthForm(formId) {
     "forgotForm",
     "newPasswordForm"
   ];
+  const selectedForm = forms.includes(formId) ? formId : "loginForm";
 
   forms.forEach(id => {
     const element = $(id);
+    if (!element) return;
 
-    if (element) {
-      element.hidden = id !== formId;
-    }
+    const visible = id === selectedForm;
+    element.hidden = !visible;
+    element.classList.toggle("hidden", !visible);
   });
 
   if ($("authMessage")) {
     $("authMessage").textContent = "";
+    $("authMessage").removeAttribute("data-type");
   }
 }
+
+// Authentication navigation — the published build was missing these handlers.
+$("showSignup")?.addEventListener("click", event => {
+  event.preventDefault();
+  showAuthForm("signupForm");
+  $("signupUsername")?.focus();
+});
+
+$("showLogin")?.addEventListener("click", event => {
+  event.preventDefault();
+  showAuthForm("loginForm");
+  $("loginEmail")?.focus();
+});
+
+$("forgotPassword")?.addEventListener("click", event => {
+  event.preventDefault();
+  const loginEmail = $("loginEmail")?.value.trim() || "";
+  if ($("forgotEmail") && !$("forgotEmail").value) {
+    $("forgotEmail").value = loginEmail;
+  }
+  showAuthForm("forgotForm");
+  $("forgotEmail")?.focus();
+});
+
+$("backToLogin")?.addEventListener("click", event => {
+  event.preventDefault();
+  showAuthForm("loginForm");
+  $("loginEmail")?.focus();
+});
+
+function getAuthRedirectUrl() {
+  // GitHub Pages project sites run below /<repository>/, not at the origin root.
+  const path = window.location.pathname.endsWith("/")
+    ? window.location.pathname
+    : window.location.pathname + "/";
+  return window.location.origin + path;
+}
+
 
 /* =========================================================
    LOGIN
