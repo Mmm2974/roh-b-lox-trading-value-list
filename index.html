@@ -1570,6 +1570,13 @@ const appState = {
 ========================================================= */
 
 const $ = id => document.getElementById(id);
+  function getAuthRedirectUrl() {
+  const path = window.location.pathname.endsWith("/")
+    ? window.location.pathname
+    : window.location.pathname + "/";
+
+  return window.location.origin + path;
+    }
 
 function showMessage(message, type = "info") {
   const target = $("authMessage");
